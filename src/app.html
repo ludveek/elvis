@@ -214,7 +214,7 @@ function vPop(){if(!pop)return'';const t=T(),q=t.q[pop.i??S.cur];
   const box=(inner)=>`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Pomocník</div>${inner}</div></div>`;
   if(pop.k==='start'){const tips=[...TIPS].sort(()=>Math.random()-.5).slice(0,3);
     return box(`<h3>Ahoj${hi()}! Než začneš:</h3><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.timed?`<p>Na test máš <b>${S.mins[t.id]||t.min} minut</b>. Čas běží vpravo nahoře.</p>`:''}<div class="row"><button class="big" data-pop="close">Jdu na to</button></div>`)}
-  if(pop.k==='ask')return box(`<h3>Rozumíš zadání${hi()}?</h3><p>Přečetl sis celé zadání? Víš, na co se ptají?</p><div class="row"><button class="big" data-pop="close">Ano, jdu počítat</button><button class="ghost" data-pop="read">Ne úplně, pomoz mi</button></div>`);
+  if(pop.k==='ask')return'';
   if(pop.k==='read'){const lines=[...(q.ctx||[]),...q.t],n=pop.line;
     if(n<lines.length)return box(`<h3>Čteme po větách</h3><p style="margin-top:0">Přečti si zvýrazněnou větu. Co z ní víš? Zapiš si to.</p><div class="read">${lines.map((l,j)=>`<div class="${j===n?'now':j<n?'past':''}">${fmt(l)}</div>`).join('')}</div><div class="row">${n>0?`<button class="ghost" data-pop="prev">Zpět</button>`:''}<button class="big" data-pop="next">Další věta</button></div>`);
     return box(`<h3>Teď si to zapiš zkráceně</h3><p style="margin-top:0">Na papír stačí pár slov a čísla. Třeba takhle:</p><div class="notes">${(q.notes||autoNotes(q)).map(l=>`<div>${esc(l)}</div>`).join('')}${q.ask?`<div><b>? ${esc(q.ask)}</b></div>`:''}</div><p>Pak přemýšlej: co spočítám jako první?</p><div class="row"><button class="big" data-pop="close">Rozumím, jdu počítat</button><button class="ghost" data-pop="again">Přečíst znovu</button></div>`)}
@@ -253,7 +253,7 @@ function vTest(){const t=T(),q=t.q[S.cur],v=S.ans[S.cur];
   return`${head(S.timed?`<span class="pill" id="clock"></span>`:'')}<main>
 <div class="dots" aria-label="Úlohy">${t.q.map((x,i)=>`<button class="dot ${S.ans[i]!=null&&S.ans[i]!==''?'done':''} ${i===S.cur?'cur':''}" data-jump="${i}" aria-label="Úloha ${esc(qn(x,i))}">${esc(qn(x,i))}</button>`).join('')}</div>
 <div class="card" id="qc"><div class="qh"><span>Úloha ${esc(qn(q,S.cur))}</span><span>${q.grp?`část úlohy ${esc(q.grp)}`:`${q.p||1} b.`}</span></div>
-${qTools(q)}${qBody(q)}${answerBox(q,v,'a1')}
+${qTools(q)}${qBody(q)}${pop&&pop.k==='ask'?`<div class="card helper" style="margin-bottom:16px;padding:14px 16px"><div class="who">Pomocník</div><b style="font-size:19px">Přečti si zadání. Rozumíš mu${hi()}?</b><div class="row" style="margin-top:10px"><button class="big small" data-pop="close">Ano, jdu počítat</button><button class="ghost small" data-pop="read">Ne úplně, pomoz mi</button></div></div>`:''}${answerBox(q,v,'a1')}
 <div class="row"><button class="big" id="ok">Potvrdit</button><button class="ghost" id="skip">Přeskočit</button><span class="sp"></span><button class="ghost" id="fin">Odevzdat test</button></div></div>
 </main>`}
 
@@ -293,7 +293,7 @@ const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%
 function render(){const V={start:vStart,test:vTest,result:vResult,review:vReview,done:vDone}[S.scr]||vStart;
   if(S.scr!=='test'&&pop&&pop.k!=='bas'&&pop.k!=='read'&&pop.k!=='ask')pop=null;
   $('#app').innerHTML=V()+vPop()+vToast();tick();save();window.claude?.hot?.snapshot?.(()=>S);
-  const inp=$('#a1')||$('#a2');if(inp&&!pop)inp.focus({preventScroll:true})}
+  const inp=$('#a1')||$('#a2');if(inp&&(!pop||pop.k==='ask'))inp.focus({preventScroll:true})}
 
 /* ---- logika testu ---- */
 function startTest(id){const t=TESTS.find(x=>x.id===id);const mn=$('#mn-'+id);
