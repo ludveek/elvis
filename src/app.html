@@ -32,7 +32,7 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
 .small{min-height:44px;padding:6px 14px;font-size:15px}
 header{background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgb(0 0 0/.06);padding:10px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-header h1{font-size:19px;margin:0;font-weight:800;flex:1;color:var(--brand)}
+header h1{font-size:19px;margin:0;font-weight:800;flex:1;min-width:0;color:var(--brand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill{border:2px solid var(--ink);border-radius:99px;padding:4px 16px;font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
 .pill.warn{background:var(--bad);border-color:var(--bad);color:#fff}
 main{max-width:860px;margin:0 auto;padding:20px max(4vw,16px) 60px}
@@ -154,7 +154,7 @@ details{margin-top:24px}summary{cursor:pointer;font-weight:700;min-height:44px;d
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .btnlike{display:inline-flex;align-items:center;border-radius:6px;min-height:48px;padding:10px 20px;font-weight:700;cursor:pointer}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:left;width:7.5em;margin-left:-8em}}
-@media(max-width:600px){body{font-size:16px}.card{padding:16px}.ctx{font-size:17px;padding:10px 12px}.qtext{font-size:20px}.ch{font-size:18px;min-height:52px}.choices{grid-template-columns:minmax(0,1fr)}.row button{flex:1 1 auto}.row .sp{display:none}header h1{font-size:17px}.hero h2{font-size:28px}.hero p{font-size:17px}.steps li{font-size:17px;padding:10px 12px}.ans input{font-size:22px}}
+@media(max-width:600px){body{font-size:16px}.card{padding:16px}.ctx{font-size:17px;padding:10px 12px}.qtext{font-size:20px}.ch{font-size:18px;min-height:52px}.choices{grid-template-columns:minmax(0,1fr)}.row button{flex:1 1 auto}.row .sp{display:none}header{gap:6px;padding:8px 12px;flex-wrap:nowrap}header h1{font-size:16px}header h1 .lg{display:none}.nav button{padding:8px 10px;font-size:16px}.cchip{padding:6px 8px;margin-left:0}.hero h2{font-size:28px}.hero p{font-size:17px}.steps li{font-size:17px;padding:10px 12px}.ans input{font-size:22px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -262,7 +262,7 @@ function speak(lines){try{const s=speechSynthesis;s.cancel();
 const canSpeak='speechSynthesis' in window;
 
 /* ---- části obrazovek ---- */
-function head(extra='',nav){return`<header><h1>Trénink na přijímačky</h1>${nav?`<nav class="nav">${[['tests','Testy'],['stats','Pokrok']].map(([k,n])=>`<button data-tab="${k}" ${(S.tab||'tests')===k?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`:''}${extra}${nav?cloudChip():''}</header>`}
+function head(extra='',nav){return`<header><h1>Trénink<span class="lg"> na přijímačky</span></h1>${nav?`<nav class="nav">${[['tests','Testy'],['stats','Pokrok']].map(([k,n])=>`<button data-tab="${k}" ${(S.tab||'tests')===k?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`:''}${extra}${nav?cloudChip():''}</header>`}
 function qBody(q){return`${q.ctx?`<div class="ctx">${q.ctx.map(l=>`<div>${fmt(l)}</div>`).join('')}${q.img&&IMG[q.img]?`<img class="fig" src="${IMG[q.img]}" alt="Obrázek k úloze">`:''}</div>`:q.img&&IMG[q.img]?`<img class="fig" src="${IMG[q.img]}" alt="Obrázek k úloze">`:''}
 <div class="qtext">${q.t.map(l=>`<div>${fmt(l)}</div>`).join('')}</div>`}
 function qTools(q){return`<div class="tools">${canSpeak?`<button class="ghost small" data-say>${SPK}Přečti mi to</button>`:''}${isWord(q)?`<button class="ghost small" id="readm">Pomoc se zadáním</button>`:''}${q.topic?`<button class="ghost small" id="bas">Připomeň mi základy</button>`:''}</div>`}
@@ -277,7 +277,8 @@ const basicsBox=q=>(q.topic||[]).filter(k=>BASICS[k]).map(k=>`<div class="basics
 let pop=null,toast='';
 function vPop(){if(!pop)return'';
   if(pop.k==='warm'){const t=TESTS.find(x=>x.id===pop.id),w=TESTS.find(x=>x.id===pop.w);return`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Pomocník</div><h3>Chceš se nejdřív rozehřát${hi()}?</h3><p>Než začneš <b>${esc(t.title)}</b>, můžeš si dát krátké cvičení: ${w.q.length} lehčích úloh na ${w.min} minut.</p><div class="row"><button class="big" data-run="${w.id}">Ano, krátké cvičení</button><button class="ghost" data-run="${t.id}">Rovnou test</button></div></div></div>`}
-const t=T(),q=t.q[pop.i??S.cur];
+if(pop.k==='acct'){const u=CL.u;return`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Účet</div>${u?`<h3 style="margin-top:4px">Přihlášen jako</h3><p style="margin:0;font-weight:700;word-break:break-all">${esc(u.email||u.displayName||'')}</p><p class="note" style="margin-top:8px">${CL.st==='sync'?'Synchronizuji…':CL.st==='err'?`Synchronizace selhala (${esc(CL.msg||'')}).`:'Výsledky jsou uložené a stejné na všech zařízeních ✓'}</p><div class="row"><button class="big" id="switch">Přepnout účet</button><button class="ghost" id="logout">Odhlásit</button><button class="ghost" data-pop="close">Zavřít</button></div>`:`<h3>Nepřihlášen</h3><div class="row"><button class="big" id="login">Přihlásit přes Google</button><button class="ghost" data-pop="close">Zavřít</button></div>`}</div></div>`}
+  const t=T(),q=t.q[pop.i??S.cur];
   const box=(inner)=>`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Pomocník</div>${inner}</div></div>`;
   if(pop.k==='start'){const tips=[...TIPS].sort(()=>Math.random()-.5).slice(0,3);
     return box(`<h3>Ahoj${hi()}! Než začneš:</h3><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.timed?`<p>Na test máš <b>${S.mins[t.id]||t.min} minut</b>. Čas běží vpravo nahoře.</p>`:''}<div class="row"><button class="big" data-pop="close">Jdu na to</button></div>`)}
@@ -332,8 +333,8 @@ async function cloudSync(){const F=FB;CL.st='sync';render();
 async function cloudPush(inner){if(!CL.u)return;const F=FB;try{const todo=hist().filter(r=>CL.sent[r.id]!==JSON.stringify(r));
   for(let i=0;i<todo.length;i+=400){const b=F.writeBatch(CL.db);todo.slice(i,i+400).forEach(r=>b.set(F.doc(hcol(),String(r.id)),{id:r.id,j:JSON.stringify(r)}));await b.commit();todo.slice(i,i+400).forEach(r=>CL.sent[r.id]=JSON.stringify(r))}
   if(!inner&&CL.st!=='ok'){CL.st='ok';render()}}catch(e){CL.st='err';CL.msg=e.code||String(e);if(!inner)render();else throw e}}
-function login(){CL.st='sync';render();FB.signInWithPopup(CL.auth,new FB.GoogleAuthProvider()).catch(e=>{CL.st=e.code==='auth/popup-closed-by-user'?'':'err';CL.msg=e.code;render()})}
-function cloudChip(){if(!cloudOK()||!CL.ready)return'';return CL.u?`<button class="ghost cchip" data-tab="stats" title="${esc(CL.u.email||'')}">${CL.st==='sync'?'☁ …':CL.st==='err'?'☁ !':'☁ ✓'}</button>`:`<button class="ghost cchip" id="login">Přihlásit</button>`}
+function login(sel){pop=null;CL.st='sync';render();const pr=new FB.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});FB.signInWithPopup(CL.auth,pr).catch(e=>{CL.st=e.code==='auth/popup-closed-by-user'?'':'err';CL.msg=e.code;render()})}
+function cloudChip(){if(!cloudOK()||!CL.ready)return'';return CL.u?`<button class="ghost cchip" id="acct" aria-label="Účet" title="${esc(CL.u.email||'')}">${CL.st==='sync'?'☁ …':CL.st==='err'?'☁ !':'☁ ✓'}</button>`:`<button class="ghost cchip" id="login">Přihlásit</button>`}
 function vAcct(){if(!cloudOK())return`<h3 class="sec">Účet</h3><div class="card"><p style="margin:0">Výsledky jsou uložené jen v tomto zařízení. Přihlášení a synchronizace mezi zařízeními fungují na adrese <b>ludveek.github.io/elvis</b>.</p></div>`;
   if(!CL.ready)return'';
   return`<h3 class="sec">Účet</h3><div class="card">${CL.u?`<p style="margin:0">Výsledky se ukládají k účtu <b>${esc(CL.u.email||CL.u.displayName||'')}</b> a jsou stejné na všech zařízeních. ${CL.st==='sync'?'Synchronizuji…':CL.st==='err'?`<b style="color:var(--bad)">Synchronizace selhala (${esc(CL.msg||'')}).</b>`:'Vše uloženo ✓'}</p><div class="row"><button class="ghost" id="resync">Synchronizovat</button><button class="ghost" id="logout">Odhlásit</button></div>`
@@ -509,7 +510,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   switch(b.id){
   case'weak':{const w=weakPick(S.subj);if(!w)return;S.weak=w;mkWeak(w);return startTest('slabiny')}
   case'login':return login();
-  case'logout':FB.signOut(CL.auth);return;
+  case'acct':pop={k:'acct'};return render();
+  case'logout':pop=null;FB.signOut(CL.auth);return;
+  case'switch':pop=null;FB.signOut(CL.auth).then(()=>login(1));return;
   case'resync':return cloudSync();
   case'readm':pop={k:'read',i:curQ(),line:0};return render();
   case'bas':pop={k:'bas',i:curQ()};return render();
