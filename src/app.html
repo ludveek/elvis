@@ -325,10 +325,13 @@ ${Object.entries(KIND).filter(([kd])=>kd==='p').map(([kd,kn])=>{const L=list.fil
 <div>${l?`<span class="badge ${pc(l)>=70?'g':pc(l)<50?'r':''}">naposledy ${pc(l)} %</span> <span class="meta" style="font-size:14px">${a.length}× hotovo${a.length>1?` · nejlépe ${Math.max(...a.map(pc))} %`:''}</span>${l.left&&l.left.length&&l.ans?` <span class="badge w">oprava nedokončena</span>`:''}`:'<span class="badge">ještě nezkoušeno</span>'}</div>${l?attBox(a):''}
 <div class="row"><button class="big" data-go="${t.id}">${l?'Zkusit znovu':'Začít test'}</button></div></div>`}).join('')}</div>`:''}).join('')}</main>`}
 const vHub=vStart;
-async function adminCheck(){if(!CL.u||CL.adm!=null)return;try{const sn=await FB.getDocs(FB.collection(CL.db,'users'));CL.adm=[];sn.forEach(d=>CL.adm.push({uid:d.id,...d.data()}));CL.adm.sort((a,b)=>(b.last||0)-(a.last||0));render()}catch(e){CL.adm=false}}
+async function adminCheck(force){if(!CL.u||(CL.adm!=null&&!force))return;CL.adm='load';CL.amsg='';render();try{const sn=await FB.getDocs(FB.collection(CL.db,'users'));CL.adm=[];sn.forEach(d=>CL.adm.push({uid:d.id,...d.data()}));CL.adm.sort((a,b)=>(b.last||0)-(a.last||0))}catch(e){CL.adm=false;CL.amsg=e.code||String(e)}render()}
 async function viewUser(uid){const u=(CL.adm||[]).find(x=>x.uid===uid);if(!u)return;CL.st='sync';render();
   try{const sn=await FB.getDocs(FB.collection(CL.db,'users',uid,'hist')),h=[];sn.forEach(d=>{try{h.push(JSON.parse(d.data().j))}catch(e){}});h.sort((a,b)=>a.id-b.id);VIEW={uid,name:u.name||u.email||uid,email:u.email||'',h};CL.st='ok'}catch(e){CL.st='err';CL.msg=e.code||String(e)}scrollTo(0,0);render()}
-function vAdmin(){if(!CL.adm||!CL.adm.length)return'';const ago=t=>{if(!t)return'';const d=Math.round((Date.now()-t)/864e5);return d<1?'dnes':d===1?'včera':`před ${d} dny`};
+function vAdmin(){if(!cloudOK()||!CL.u)return'';const hd='<h3 class="sec">Rodič: výsledky uživatelů</h3>';
+  if(CL.adm==null||CL.adm==='load')return hd+'<div class="card"><p style="margin:0">Načítám seznam uživatelů…</p></div>';
+  if(CL.adm===false)return hd+`<div class="card"><p style="margin:0">${CL.amsg==='permission-denied'?'Tenhle účet nemá oprávnění vidět ostatní uživatele. Rodičovský přehled funguje jen pro účet nastavený v pravidlech Firebase.':'Seznam se nepodařilo načíst ('+esc(CL.amsg||'')+').'}</p><div class="row"><button class="ghost" id="admre">Zkusit znovu</button></div></div>`;
+  if(!CL.adm.length)return hd+'<div class="card"><p style="margin:0">Zatím tu nikdo není. Uživatel se objeví, až si přihlášený otevře aplikaci.</p><div class="row"><button class="ghost" id="admre">Načíst znovu</button></div></div>';const ago=t=>{if(!t)return'';const d=Math.round((Date.now()-t)/864e5);return d<1?'dnes':d===1?'včera':`před ${d} dny`};
   return`<h3 class="sec">Rodič: výsledky uživatelů</h3><div class="card">${CL.adm.map(u=>`<div class="orow"><span><b>${esc(u.name||u.email||u.uid)}</b><br><small>${esc(u.email||'')} · ${u.n??'?'} záznamů · naposledy ${ago(u.last)}</small></span>${VIEW&&VIEW.uid===u.uid?'<span class="badge g">zobrazeno</span>':u.uid===CL.u.uid&&!VIEW?'<span class="badge">ty</span>':`<button class="ghost" data-view="${esc(u.uid)}">Zobrazit</button>`}</div>`).join('')}</div>`}
 const vViewBar=()=>VIEW?`<div class="card plan due"><div class="ptop"><div><div class="who">Režim rodiče · jen prohlížení</div><p style="margin:4px 0 0">Prohlížíš výsledky: <b>${esc(VIEW.name)}</b> <small style="color:var(--soft)">${esc(VIEW.email)}</small></p></div><button class="ghost" id="unview">Zpět na moje</button></div></div>`:'';
 
@@ -356,9 +359,10 @@ async function cloudPush(inner){if(!CL.u)return;const F=FB;try{const todo=rawHis
   if(!inner&&CL.st!=='ok'){CL.st='ok';render()}}catch(e){CL.st='err';CL.msg=e.code||String(e);if(!inner)render();else throw e}}
 function login(sel){pop=null;CL.st='sync';render();const pr=new FB.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});FB.signInWithPopup(CL.auth,pr).catch(e=>{CL.st=e.code==='auth/popup-closed-by-user'?'':'err';CL.msg=e.code;render()})}
 function cloudChip(){if(!cloudOK()||!CL.ready)return'';return CL.u?`<button class="ghost cchip" id="acct" aria-label="Účet" title="${esc(CL.u.email||'')}">${CL.st==='sync'?'☁ …':CL.st==='err'?'☁ !':'☁ ✓'}</button>`:`<button class="ghost cchip" id="login">Přihlásit</button>`}
+const BUILD='/*BUILD*/';
 function vAcct(){if(!cloudOK())return`<h3 class="sec">Účet</h3><div class="card"><p style="margin:0">Výsledky jsou uložené jen v tomto zařízení. Přihlášení a synchronizace mezi zařízeními fungují na adrese <b>ludveek.github.io/elvis</b>.</p></div>`;
   if(!CL.ready)return'';
-  return`<h3 class="sec">Účet</h3><div class="card">${CL.u?`<p style="margin:0">Výsledky se ukládají k účtu <b>${esc(CL.u.email||CL.u.displayName||'')}</b> a jsou stejné na všech zařízeních. ${CL.st==='sync'?'Synchronizuji…':CL.st==='err'?`<b style="color:var(--bad)">Synchronizace selhala (${esc(CL.msg||'')}).</b>`:'Vše uloženo ✓'}</p><div class="row"><button class="ghost" id="resync">Synchronizovat</button><button class="ghost" id="logout">Odhlásit</button></div>`
+  return`<h3 class="sec">Účet</h3><div class="card">${CL.u?`<p style="margin:0">Výsledky se ukládají k účtu <b>${esc(CL.u.email||CL.u.displayName||'')}</b> a jsou stejné na všech zařízeních. ${CL.st==='sync'?'Synchronizuji…':CL.st==='err'?`<b style="color:var(--bad)">Synchronizace selhala (${esc(CL.msg||'')}).</b>`:'Vše uloženo ✓'}</p><p class="note" style="margin-top:6px">Verze aplikace: ${BUILD}</p><div class="row"><button class="ghost" id="resync">Synchronizovat</button><button class="ghost" id="logout">Odhlásit</button></div>`
   :`<p style="margin:0">Přihlas se Googlem a výsledky budeš mít stejné na telefonu, tabletu i počítači. Co je uložené v tomhle zařízení, se při přihlášení přidá k účtu.${CL.st==='err'?` <b style="color:var(--bad)">Přihlášení se nepovedlo (${esc(CL.msg||'')}).</b>`:''}</p><div class="row"><button class="big" id="login">Přihlásit přes Google</button></div>`}</div>`}
 
 const DAY=864e5,dkey=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()};
@@ -539,6 +543,7 @@ document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.
   case'logout':pop=null;FB.signOut(CL.auth);return;
   case'switch':pop=null;FB.signOut(CL.auth).then(()=>login(1));return;
   case'resync':return cloudSync();
+  case'admre':return adminCheck(1);
   case'unview':VIEW=null;return render();
   case'readm':pop={k:'read',i:curQ(),line:0};return render();
   case'bas':pop={k:'bas',i:curQ()};return render();
