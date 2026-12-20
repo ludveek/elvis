@@ -4091,7 +4091,8 @@ function fresh(){return{subj:'',scr:'start',tid:TESTS[0].id,timed:true,guide:tru
 function load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
 let S=null;
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function hist(){try{return JSON.parse(localStorage.getItem(LH))||[]}catch(e){return[]}}
+function rawHist(){try{return JSON.parse(localStorage.getItem(LH))||[]}catch(e){return[]}}
+let VIEW=null;const hist=()=>VIEW?VIEW.h:rawHist();
 const T=()=>TESTS.find(t=>t.id===S.tid)||TESTS[0];
 const qn=(q,i)=>q.n||String(i+1);
 function maxP(t){let s=0;t.q.forEach(q=>{if(!q.grp)s+=q.p||1});Object.values(t.groups||{}).forEach(g=>s+=g[g.length-1]);return s}
@@ -4191,8 +4192,8 @@ function attBox(a){const last=a.slice(-14),cl=x=>x>=70?'g':x>=50?'o':'r';
   return`<div class="att" tabindex="0" aria-label="Historie pokusů – ťukni pro detail"><div class="spk">${last.map(r=>`<i class="${cl(PC(r))}" style="height:${Math.max(8,PC(r))}%"></i>`).join('')}<span>${a.length>1?(PC(a[a.length-1])>PC(a[a.length-2])?'↑ ':PC(a[a.length-1])<PC(a[a.length-2])?'↓ ':'→ '):''}detail ▾</span></div>
 <div class="pop"><h4>Všechny pokusy (${a.length})</h4><table><thead><tr><th>Kdy</th><th>Body</th><th>Čas</th><th>Chyby</th><th>Oprava</th></tr></thead><tbody>${a.slice().reverse().map(r=>`<tr><td>${esc(r.d)}</td><td><b style="color:var(--${PC(r)>=70?'ok':PC(r)>=50?'soft':'bad'})">${PC(r)} %</b> (${r.p}/${r.m})</td><td>${mmss(r.sec||0)}${r.to?' ⏰':''}</td><td>${(r.bad||[]).length}${r.miss?` (${r.miss} prázdné)`:''}</td><td>${r.fix?'✓':r.left&&r.left.length?`zbývá ${r.left.length}`:r.bad&&r.bad.length?'—':'✓'}</td></tr>`).join('')}</tbody></table></div></div>`}
 function vStart(){if(!SUBJ[S.subj])S.subj='m';const sb=S.subj,h=hist();
-  if(S.tab==='stats'){const body=vWeek()+progAll(sb)+vTopics(sb)+vSlow(sb)+vTests(sb);
-    return`${head('',1)}<main><h2 style="font-size:clamp(26px,4.5vw,34px);margin:6px 0 10px">Pokrok a statistiky</h2>${seg()}${(body||`<div class="card empty"><b>Zatím tu nic není.</b><br>Až dokončíš první test z předmětu ${SUBJ[sb][0].toLowerCase()}, uvidíš tady grafy a rozbor.</div>`)+vAcct()}</main>`}
+  if(S.tab==='stats'){const body=vViewBar()+vWeek()+progAll(sb)+vTopics(sb)+vSlow(sb)+vTests(sb);
+    return`${head('',1)}<main><h2 style="font-size:clamp(26px,4.5vw,34px);margin:6px 0 10px">Pokrok a statistiky</h2>${seg()}${(body||`<div class="card empty"><b>Zatím tu nic není.</b><br>Až dokončíš první test z předmětu ${SUBJ[sb][0].toLowerCase()}, uvidíš tady grafy a rozbor.</div>`)+vAcct()+vAdmin()}</main>`}
   const list=TESTS.filter(t=>subjOf(t)===sb).sort((x,y)=>y.title.localeCompare(x.title,'cs')),pc=r=>Math.round(r.p/r.m*100);
   return`${head('',1)}<section class="hero"><div class="in"><h2>Ahoj${hi()}! Co budeme trénovat?</h2><p>Úlohy přijdou jedna po druhé. Na konci uvidíš, jak ti to šlo, a chyby si opravíš.</p></div></section>
 <main style="padding-top:14px">${vOpen()}${vPlan()}${seg()}${sumLine(sb)}${vRec(sb,list)}
@@ -4200,6 +4201,13 @@ ${Object.entries(KIND).filter(([kd])=>kd==='p').map(([kd,kn])=>{const L=list.fil
 <div>${l?`<span class="badge ${pc(l)>=70?'g':pc(l)<50?'r':''}">naposledy ${pc(l)} %</span> <span class="meta" style="font-size:14px">${a.length}× hotovo${a.length>1?` · nejlépe ${Math.max(...a.map(pc))} %`:''}</span>${l.left&&l.left.length&&l.ans?` <span class="badge w">oprava nedokončena</span>`:''}`:'<span class="badge">ještě nezkoušeno</span>'}</div>${l?attBox(a):''}
 <div class="row"><button class="big" data-go="${t.id}">${l?'Zkusit znovu':'Začít test'}</button></div></div>`}).join('')}</div>`:''}).join('')}</main>`}
 const vHub=vStart;
+async function adminCheck(){if(!CL.u||CL.adm!=null)return;try{const sn=await FB.getDocs(FB.collection(CL.db,'users'));CL.adm=[];sn.forEach(d=>CL.adm.push({uid:d.id,...d.data()}));CL.adm.sort((a,b)=>(b.last||0)-(a.last||0));render()}catch(e){CL.adm=false}}
+async function viewUser(uid){const u=(CL.adm||[]).find(x=>x.uid===uid);if(!u)return;CL.st='sync';render();
+  try{const sn=await FB.getDocs(FB.collection(CL.db,'users',uid,'hist')),h=[];sn.forEach(d=>{try{h.push(JSON.parse(d.data().j))}catch(e){}});h.sort((a,b)=>a.id-b.id);VIEW={uid,name:u.name||u.email||uid,email:u.email||'',h};CL.st='ok'}catch(e){CL.st='err';CL.msg=e.code||String(e)}scrollTo(0,0);render()}
+function vAdmin(){if(!CL.adm||!CL.adm.length)return'';const ago=t=>{if(!t)return'';const d=Math.round((Date.now()-t)/864e5);return d<1?'dnes':d===1?'včera':`před ${d} dny`};
+  return`<h3 class="sec">Rodič: výsledky uživatelů</h3><div class="card">${CL.adm.map(u=>`<div class="orow"><span><b>${esc(u.name||u.email||u.uid)}</b><br><small>${esc(u.email||'')} · ${u.n??'?'} záznamů · naposledy ${ago(u.last)}</small></span>${VIEW&&VIEW.uid===u.uid?'<span class="badge g">zobrazeno</span>':u.uid===CL.u.uid&&!VIEW?'<span class="badge">ty</span>':`<button class="ghost" data-view="${esc(u.uid)}">Zobrazit</button>`}</div>`).join('')}</div>`}
+const vViewBar=()=>VIEW?`<div class="card plan due"><div class="ptop"><div><div class="who">Režim rodiče · jen prohlížení</div><p style="margin:4px 0 0">Prohlížíš výsledky: <b>${esc(VIEW.name)}</b> <small style="color:var(--soft)">${esc(VIEW.email)}</small></p></div><button class="ghost" id="unview">Zpět na moje</button></div></div>`:'';
+
 function vOpen(){const L=hist().filter(r=>r.ans&&r.left&&r.left.length&&TESTS.some(t=>t.id===r.t)).slice(-3).reverse();if(!L.length)return'';const tn=id=>TESTS.find(t=>t.id===id).title;
   return`<div class="card plan due open"><div class="who">Nedokončená oprava</div>${L.map(r=>`<div class="orow"><span><b>${esc(tn(r.t))}</b><br><small>${esc(r.d)} · zbývá opravit ${r.left.length} ${r.left.length===1?'úlohu':r.left.length<5?'úlohy':'úloh'}</small></span><button class="big" data-resume="${r.id}">Pokračovat</button></div>`).join('')}</div>`}
 const FBC={apiKey:"AIzaSyDyXfjSHvU7o4RC7vqGkeQ4GL98oVNQuSs",authDomain:"elvis-74151.firebaseapp.com",projectId:"elvis-74151",storageBucket:"elvis-74151.firebasestorage.app",messagingSenderId:"621519258442",appId:"1:621519258442:web:1536005d400ddd88dcb7b3"};
@@ -4212,14 +4220,14 @@ function vok(n){n=String(n||'').trim().split(/\s+/)[0]||'';if(!n)return'';const 
   if('šžčřcjňťďxsz'.includes(c))return n+'i';return n+'e'}
 const cloudOK=()=>!!window.FB&&location.protocol==='https:'&&/(^|\.)github\.io$/.test(location.hostname);
 function cloudInit(){if(!cloudOK())return;try{const F=FB,app=F.initializeApp(FBC);CL.auth=F.getAuth(app);CL.db=F.getFirestore(app);
-  F.onAuthStateChanged(CL.auth,u=>{CL.u=u;S.name=(u&&vok(u.displayName))||'Edo';CL.ready=true;CL.sent={};if(u)cloudSync();else{CL.st='';render()}})}catch(e){CL.st='err'}}
+  F.onAuthStateChanged(CL.auth,u=>{CL.u=u;CL.adm=null;VIEW=null;S.name=(u&&vok(u.displayName))||'Edo';CL.ready=true;CL.sent={};if(u)cloudSync();else{CL.st='';render()}})}catch(e){CL.st='err'}}
 const hcol=()=>FB.collection(CL.db,'users',CL.u.uid,'hist');
 async function cloudSync(){const F=FB;CL.st='sync';render();
-  try{const snap=await F.getDocs(hcol()),m=new Map(hist().map(r=>[r.id,r]));
+  try{const snap=await F.getDocs(hcol()),m=new Map(rawHist().map(r=>[r.id,r]));
     snap.forEach(d=>{try{const x=d.data(),r=JSON.parse(x.j);if(!r||!r.id)return;CL.sent[r.id]=x.j;const l=m.get(r.id);m.set(r.id,l?Object.assign({},r,l):r)}catch(e){}});
     const h=[...m.values()].sort((a,b)=>a.id-b.id).slice(-500);localStorage.setItem(LH,JSON.stringify(h));
-    await cloudPush(true);CL.st='ok'}catch(e){CL.st='err';CL.msg=e.code||String(e)}render()}
-async function cloudPush(inner){if(!CL.u)return;const F=FB;try{const todo=hist().filter(r=>CL.sent[r.id]!==JSON.stringify(r));
+    await cloudPush(true);F.setDoc(F.doc(CL.db,'users',CL.u.uid),{name:CL.u.displayName||'',email:CL.u.email||'',last:Date.now(),n:rawHist().length},{merge:true}).catch(()=>{});CL.st='ok';adminCheck()}catch(e){CL.st='err';CL.msg=e.code||String(e)}render()}
+async function cloudPush(inner){if(!CL.u)return;const F=FB;try{const todo=rawHist().filter(r=>CL.sent[r.id]!==JSON.stringify(r));
   for(let i=0;i<todo.length;i+=400){const b=F.writeBatch(CL.db);todo.slice(i,i+400).forEach(r=>b.set(F.doc(hcol(),String(r.id)),{id:r.id,j:JSON.stringify(r)}));await b.commit();todo.slice(i,i+400).forEach(r=>CL.sent[r.id]=JSON.stringify(r))}
   if(!inner&&CL.st!=='ok'){CL.st='ok';render()}}catch(e){CL.st='err';CL.msg=e.code||String(e);if(!inner)render();else throw e}}
 function login(sel){pop=null;CL.st='sync';render();const pr=new FB.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});FB.signInWithPopup(CL.auth,pr).catch(e=>{CL.st=e.code==='auth/popup-closed-by-user'?'':'err';CL.msg=e.code;render()})}
@@ -4363,13 +4371,13 @@ function nextOpen(){const t=T();for(let k=1;k<=t.q.length;k++){const j=(S.cur+k)
 function finish(timeout){const t=T();grab();qtick();stopSpeak();S.used=(Date.now()-S.start)/1000;S.timeout=!!timeout;pop=null;toast='';
   const ok=t.q.map((q,i)=>check(q,S.ans[i]));const p=points(t,ok,S.ans);
   S.res={ok,p,m:maxP(t)};S.scr='result';
-  try{const h=hist();const d=new Date();S.hid=Date.now();
+  try{const h=rawHist();const d=new Date();S.hid=Date.now();
     h.push({id:S.hid,d:d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),p,m:S.res.m,t:t.id,n:ok.length,ok:ok.filter(x=>x).length,sec:Math.round(S.used),lim:S.timed?S.mins[t.id]||t.min:0,to:S.timeout,miss:t.q.filter((_,i)=>S.ans[i]==null||S.ans[i]==='').length,bad:t.q.map((q,i)=>ok[i]?0:qn(q,i)).filter(x=>x),
       it:t.q.map((q,i)=>[qn(q,i),(q.topic||[]).join(','),ok[i]?1:0,S.ans[i]==null||S.ans[i]===''?1:0,Math.round((S.qt||{})[i]||0)]),exp:Math.round(qExp(t)),ans:{...S.ans},left:t.q.map((q,i)=>ok[i]?-1:i).filter(i=>i>=0)});
     localStorage.setItem(LH,JSON.stringify(h.slice(-500)));cloudPush()}catch(e){}
   render()}
 function rvSave(){const R=S.rv;const L=R.list.filter(i=>!R.done[i]);updHist({fix:L.length?0:1,left:L,rvt:R.tt,rvs:(R.prev||0)+Math.round((Date.now()-R.t0)/1000),care:R.care,help:R.help});return L}
-function updHist(o){try{const h=hist(),r=h.find(x=>x.id===S.hid);if(r){Object.assign(r,o);localStorage.setItem(LH,JSON.stringify(h));cloudPush()}}catch(e){}}
+function updHist(o){try{const h=rawHist(),r=h.find(x=>x.id===S.hid);if(r){Object.assign(r,o);localStorage.setItem(LH,JSON.stringify(h));cloudPush()}}catch(e){}}
 function tick(){const c=$('#clock');if(!c||S.scr!=='test')return;const left=(S.endAt-Date.now())/1000;
   c.textContent=mmss(left);c.classList.toggle('warn',left<60);
   const tot=(S.endAt-S.start)/1000;
@@ -4390,7 +4398,8 @@ document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.
   if(b.dataset.resume){const r=hist().find(x=>String(x.id)===b.dataset.resume),tt=r&&TESTS.find(x=>x.id===r.t);if(!tt||!r.ans||!r.left||!r.left.length)return;stopSpeak();
     Object.assign(S,{tid:r.t,ans:r.ans,hid:r.id,res:{ok:tt.q.map((q,i)=>!!(r.it&&r.it[i]&&r.it[i][2])),p:r.p,m:r.m},scr:'review',rv:{t0:Date.now(),prev:r.rvs||0,tt:r.rvt||0,care:r.care||[],help:r.help||[],self:0,list:r.left.slice(),pos:0,st:0,tries:0,v:'',done:{},fixedB:(r.bad||[]).length-r.left.length}});pop=null;return render()}
   if(b.dataset.subj){S.subj=b.dataset.subj;return render()}
-  if(b.dataset.tab){S.tab=b.dataset.tab;S.scr='start';scrollTo(0,0);return render()}
+  if(b.dataset.view){return viewUser(b.dataset.view)}
+  if(b.dataset.tab){if(b.dataset.tab!=='stats')VIEW=null;S.tab=b.dataset.tab;S.scr='start';scrollTo(0,0);return render()}
   if(b.dataset.say!=null){if(SP){stopSpeak();return render()}const q=S.scr==='review'?t.q[S.rv.list[S.rv.pos]]:t.q[S.cur];speak([...(q.ctx||[]),...q.t]);return render()}
   if(b.dataset.pop){const a=b.dataset.pop;
     if(a==='close'){pop=null}else if(a==='toast'){toast=''}
@@ -4406,6 +4415,7 @@ document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.
   case'logout':pop=null;FB.signOut(CL.auth);return;
   case'switch':pop=null;FB.signOut(CL.auth).then(()=>login(1));return;
   case'resync':return cloudSync();
+  case'unview':VIEW=null;return render();
   case'readm':pop={k:'read',i:curQ(),line:0};return render();
   case'bas':pop={k:'bas',i:curQ()};return render();
   case'ok':{grab();const v=S.ans[S.cur];if(v==null||v===''){shake();return}
@@ -4435,7 +4445,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(pop||SP)){pop=null
 document.addEventListener('change',e=>{const el=e.target;
   if(el.id==='tmd'){S.timed=el.checked;save()}if(el.id==='gd'){S.guide=el.checked;save()}
   if(el.dataset.min){const t=TESTS.find(x=>x.id===el.dataset.min),v=Math.round(+el.value);if(v>=1&&v<=120)S.mins[el.dataset.min]=v;else{delete S.mins[el.dataset.min];el.value=t.min}save()}
-  if(el.id==='imp'&&el.files[0]){el.files[0].text().then(tx=>{try{const a=JSON.parse(tx);if(!Array.isArray(a))throw 0;const h=hist(),ids=new Set(h.map(r=>r.id));a.forEach(r=>{if(r&&r.id&&!ids.has(r.id))h.push(r)});h.sort((x,y)=>x.id-y.id);localStorage.setItem(LH,JSON.stringify(h));cloudPush();render()}catch(x){}})}});
+  if(el.id==='imp'&&el.files[0]){el.files[0].text().then(tx=>{try{const a=JSON.parse(tx);if(!Array.isArray(a))throw 0;const h=rawHist(),ids=new Set(h.map(r=>r.id));a.forEach(r=>{if(r&&r.id&&!ids.has(r.id))h.push(r)});h.sort((x,y)=>x.id-y.id);localStorage.setItem(LH,JSON.stringify(h));cloudPush();render()}catch(x){}})}});
 document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='a1'){S.ans[S.cur]=e.target.value.trim();save()}if(id==='a2'){S.rv.v=e.target.value;save()}if(id==='nm'){S.name=e.target.value.trim().slice(0,30);save()}});
 
