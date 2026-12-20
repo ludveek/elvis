@@ -206,6 +206,7 @@ function wordErr(q,v){let tk=String(v||'').split(/[,;\n]+/).map(nrmT).filter(Boo
 function sentOk(q,v){const tk=String(v||'').trim().split(/\s+/).map(x=>x.replace(/[.,!?]/g,'')).filter(Boolean);return{n:tk.length===q.words,f:tk.some(x=>x.toLowerCase()===q.must)}}
 function score(q,v){if(v==null||String(v).trim()==='')return 0;const P=q.p||1;
   if(q.type==='words')return Math.max(0,P-wordErr(q,v));
+  if(q.type==='nums'&&q.err){const g=[...new Set((String(v).match(/\d+/g)||[]).map(Number))].filter(x=>!q.rng||x>=q.rng[0]&&x<=q.rng[1]);return Math.max(0,P-q.a.filter(x=>!g.includes(x)).length-g.filter(x=>!q.a.includes(x)).length)}
   if(q.type==='sent'){const o=sentOk(q,v);return o.n&&o.f?P:o.f?1:0}
   return check(q,v)?P:0}
 function check(q,v){if(v==null||String(v).trim()==='')return false;
@@ -215,6 +216,7 @@ function check(q,v){if(v==null||String(v).trim()==='')return false;
   if(q.type==='text')return q.a.some(a=>nrmT(a)===nrmT(v));
   if(q.type==='choice')return v===q.a;
   if(q.type==='time'){const m=String(v).match(/(\d{1,2})\D+(\d{1,2})/),a=q.a.split(':');return!!m&&+m[1]===+a[0]&&+m[2]===+a[1]}
+  if(q.type==='nums'&&q.err)return score(q,v)===(q.p||1);
   if(q.type==='nums'){const g=(String(v).replace(/(\d),(\d)/g,'$1.$2').match(/-?\d+(\.\d+)?/g)||[]).map(Number).sort((a,b)=>a-b),w=[...q.a].sort((a,b)=>a-b);return g.length===w.length&&g.every((x,i)=>Math.abs(x-w[i])<1e-9)}
   if(q.alt&&q.alt.some(a=>nrm(v).startsWith(nrm(a))))return true;
   return[].concat(q.a).some(a=>Math.abs(num(v)-Number(a))<1e-9)}
