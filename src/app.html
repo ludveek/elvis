@@ -321,9 +321,15 @@ ${Object.entries(KIND).filter(([kd])=>kd==='p').map(([kd,kn])=>{const L=list.fil
 const vHub=vStart;
 const FBC={apiKey:"AIzaSyDyXfjSHvU7o4RC7vqGkeQ4GL98oVNQuSs",authDomain:"elvis-74151.firebaseapp.com",projectId:"elvis-74151",storageBucket:"elvis-74151.firebasestorage.app",messagingSenderId:"621519258442",appId:"1:621519258442:web:1536005d400ddd88dcb7b3"};
 const CL={u:null,st:'',sent:{},ready:false};
+function vok(n){n=String(n||'').trim().split(/\s+/)[0]||'';if(!n)return'';const l=n.toLowerCase(),c=l.slice(-1),V='aeiouyáéíóúůýě';
+  if(c==='a')return n.slice(0,-1)+'o';if('eiouyíéóúůý'.includes(c))return n;
+  if(/ch$/.test(l)||'khg'.includes(c))return(/[^aeiouyáéíóúůýě]ek$/.test(l)?n.slice(0,-2)+n.slice(-1):n)+'u';
+  if(/el$/.test(l))return V.includes(l.slice(-3,-2))?n+'i':n.slice(0,-2)+'le';
+  if(c==='r')return V.includes(l.slice(-2,-1))?n+'e':n.slice(0,-1)+'ře';
+  if('šžčřcjňťďxsz'.includes(c))return n+'i';return n+'e'}
 const cloudOK=()=>!!window.FB&&location.protocol==='https:'&&/(^|\.)github\.io$/.test(location.hostname);
 function cloudInit(){if(!cloudOK())return;try{const F=FB,app=F.initializeApp(FBC);CL.auth=F.getAuth(app);CL.db=F.getFirestore(app);
-  F.onAuthStateChanged(CL.auth,u=>{CL.u=u;CL.ready=true;CL.sent={};if(u)cloudSync();else{CL.st='';render()}})}catch(e){CL.st='err'}}
+  F.onAuthStateChanged(CL.auth,u=>{CL.u=u;S.name=(u&&vok(u.displayName))||'Edo';CL.ready=true;CL.sent={};if(u)cloudSync();else{CL.st='';render()}})}catch(e){CL.st='err'}}
 const hcol=()=>FB.collection(CL.db,'users',CL.u.uid,'hist');
 async function cloudSync(){const F=FB;CL.st='sync';render();
   try{const snap=await F.getDocs(hcol()),m=new Map(hist().map(r=>[r.id,r]));
