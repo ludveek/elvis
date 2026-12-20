@@ -53,6 +53,17 @@ main{max-width:860px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .empty{text-align:center;color:var(--soft);padding:40px 16px}
 .paper{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgb(0 0 0/.05);margin-top:20px;margin-bottom:40px}
 .tests{display:grid;gap:14px;margin-top:20px}
+.test{position:relative}
+.seg button{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}.seg small{font-size:13px;font-weight:600;opacity:.85}
+.sumline{display:flex;flex-wrap:wrap;gap:6px 22px;margin:2px 0 6px;color:var(--soft);font-size:15px}.sumline b{color:var(--ink)}
+.att{margin-top:6px;border-radius:8px;outline:none;cursor:pointer}
+.spk{display:flex;align-items:flex-end;gap:3px;height:34px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;width:max-content;max-width:100%}
+.spk i{width:10px;border-radius:2px 2px 0 0;display:block}.spk .g{background:var(--ok)}.spk .o{background:#d99a00}.spk .r{background:var(--bad)}
+.spk span{font-size:13px;color:var(--soft);margin-left:6px;align-self:center;white-space:nowrap}
+.pop{display:none;position:absolute;left:8px;right:8px;z-index:4;margin-top:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgb(0 0 0/.18);padding:10px 12px;max-height:340px;overflow:auto}
+.att:focus-within .pop,.att:focus .pop{display:block}@media(hover:hover){.att:hover .pop{display:block}}
+.pop table{font-size:14px}.pop td,.pop th{padding:5px 6px}.pop h4{margin:0 0 6px;font-size:16px}
+
 .test h3{margin:0;font-size:22px}
 .meta{color:var(--soft)}
 .opt{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin:14px 0}
@@ -279,15 +290,24 @@ const SUBJ={m:['Matematika','Početní a slovní úlohy, geometrie, grafy'],c:['
 const subjOf=t=>t.subj||'m';
 const KIND={p:'celé testy',k:'krátká cvičení'};const kindOf=t=>t.demo?'k':'p';
 const progAll=sb=>Object.keys(KIND).map(k=>vProg(sb,k)).join('');
-function seg(){return`<div class="seg" role="group" aria-label="Předmět">${Object.entries(SUBJ).map(([k,[n]])=>`<button data-subj="${k}" aria-pressed="${S.subj===k}">${n}</button>`).join('')}</div>`}
+const PC=r=>Math.round(r.p/r.m*100),AVG=a=>a.length?Math.round(a.reduce((s,r)=>s+PC(r),0)/a.length):0;
+function subjStat(sb){const h=hist().filter(r=>{const t=TESTS.find(t=>t.id===r.t);return t&&subjOf(t)===sb&&kindOf(t)==='p'});if(!h.length)return null;
+  const k=Math.min(5,Math.floor(h.length/2)),a=AVG(h.slice(-5)),d=k?AVG(h.slice(-k))-AVG(h.slice(-2*k,-k)):0;
+  return{n:h.length,a,d,tr:!k?'':d>=3?'↑':d<=-3?'↓':'→',done:new Set(h.map(r=>r.t)).size,all:TESTS.filter(t=>subjOf(t)===sb&&kindOf(t)==='p').length,best:Math.max(...h.map(PC)),mins:Math.round(h.reduce((s,r)=>s+(r.sec||0),0)/60)}}
+function seg(){return`<div class="seg" role="group" aria-label="Předmět">${Object.entries(SUBJ).map(([k,[n]])=>{const st=subjStat(k);return`<button data-subj="${k}" aria-pressed="${S.subj===k}">${n}${st?`<small>Ø ${st.a} % ${st.tr}</small>`:''}</button>`}).join('')}</div>`}
+function sumLine(sb){const st=subjStat(sb);if(!st)return'';const tw=st.tr==='↑'?`zlepšuješ se (+${st.d} %)`:st.tr==='↓'?`poslední dobou hůř (${st.d} %)`:st.tr==='→'?'drží se stejně':'';
+  return`<div class="sumline"><span>Hotovo <b>${st.done} z ${st.all}</b> testů</span><span>průměr posledních 5: <b>${st.a} %</b></span><span>nejlépe <b>${st.best} %</b></span>${tw?`<span>trend: <b>${tw}</b></span>`:''}<span>celkem <b>${st.mins} min</b></span></div>`}
+function attBox(a){const last=a.slice(-14),cl=x=>x>=70?'g':x>=50?'o':'r';
+  return`<div class="att" tabindex="0" aria-label="Historie pokusů – ťukni pro detail"><div class="spk">${last.map(r=>`<i class="${cl(PC(r))}" style="height:${Math.max(8,PC(r))}%"></i>`).join('')}<span>${a.length>1?(PC(a[a.length-1])>PC(a[a.length-2])?'↑ ':PC(a[a.length-1])<PC(a[a.length-2])?'↓ ':'→ '):''}detail ▾</span></div>
+<div class="pop"><h4>Všechny pokusy (${a.length})</h4><table><thead><tr><th>Kdy</th><th>Body</th><th>Čas</th><th>Chyby</th><th>Oprava</th></tr></thead><tbody>${a.slice().reverse().map(r=>`<tr><td>${esc(r.d)}</td><td><b style="color:var(--${PC(r)>=70?'ok':PC(r)>=50?'soft':'bad'})">${PC(r)} %</b> (${r.p}/${r.m})</td><td>${mmss(r.sec||0)}${r.to?' ⏰':''}</td><td>${(r.bad||[]).length}${r.miss?` (${r.miss} prázdné)`:''}</td><td>${r.fix?'✓':r.bad&&r.bad.length?'—':'✓'}</td></tr>`).join('')}</tbody></table></div></div>`}
 function vStart(){if(!SUBJ[S.subj])S.subj='m';const sb=S.subj,h=hist();
   if(S.tab==='stats'){const body=progAll(sb)+vTopics(sb)+vTests(sb);
     return`${head('',1)}<main><h2 style="font-size:clamp(26px,4.5vw,34px);margin:6px 0 10px">Pokrok a statistiky</h2>${seg()}${body||`<div class="card empty"><b>Zatím tu nic není.</b><br>Až dokončíš první test z předmětu ${SUBJ[sb][0].toLowerCase()}, uvidíš tady grafy a rozbor.</div>`}</main>`}
   const list=TESTS.filter(t=>subjOf(t)===sb).sort((x,y)=>y.title.localeCompare(x.title,'cs')),pc=r=>Math.round(r.p/r.m*100);
   return`${head('',1)}<section class="hero"><div class="in"><h2>Ahoj${hi()}! Co budeme trénovat?</h2><p>Úlohy přijdou jedna po druhé. Na konci uvidíš, jak ti to šlo, a chyby si opravíš.</p></div></section>
-<main style="padding-top:14px">${seg()}
+<main style="padding-top:14px">${seg()}${sumLine(sb)}
 ${Object.entries(KIND).filter(([kd])=>kd==='p').map(([kd,kn])=>{const L=list.filter(t=>kindOf(t)===kd);return L.length?`<h3 class="sec">Testy z přijímaček (Cermat)</h3><div class="tests" style="margin-top:8px">${L.map(t=>{const a=h.filter(r=>r.t===t.id),l=a[a.length-1];return`<div class="card test"><h3>${esc(t.title)}</h3><div class="meta">${t.q.length} úloh · ${maxP(t)} bodů · ${t.min} minut</div><div class="meta">${esc(t.sub||'')}</div>
-<div>${l?`<span class="badge ${pc(l)>=70?'g':pc(l)<50?'r':''}">naposledy ${pc(l)} %</span> <span class="meta" style="font-size:14px">${a.length}× hotovo</span>`:'<span class="badge">ještě nezkoušeno</span>'}</div>
+<div>${l?`<span class="badge ${pc(l)>=70?'g':pc(l)<50?'r':''}">naposledy ${pc(l)} %</span> <span class="meta" style="font-size:14px">${a.length}× hotovo${a.length>1?` · nejlépe ${Math.max(...a.map(pc))} %`:''}</span>`:'<span class="badge">ještě nezkoušeno</span>'}</div>${l?attBox(a):''}
 <div class="row"><button class="big" data-go="${t.id}">${l?'Zkusit znovu':'Začít test'}</button></div></div>`}).join('')}</div>`:''}).join('')}</main>`}
 const vHub=vStart;
 const TN=k=>BASICS[k]?BASICS[k][0]:k==='x'?'Ostatní':k;
