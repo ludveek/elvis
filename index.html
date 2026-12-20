@@ -580,24 +580,26 @@ function say(key,html){if(!S.guide||S.said[key])return;S.said[key]=1;toast=html}
 /* ---- obrazovky ---- */
 const SUBJ={m:['Matematika','Početní a slovní úlohy, geometrie, grafy'],c:['Čeština','Čtení s porozuměním, pravopis, mluvnice']};
 const subjOf=t=>t.subj||'m';
+const KIND={p:'celé testy',k:'krátká cvičení'};const kindOf=t=>t.demo?'k':'p';
+const progAll=sb=>Object.keys(KIND).map(k=>vProg(sb,k)).join('');
 function vStart(){if(!S.subj||!SUBJ[S.subj])return vHub();
   const sb=S.subj,list=TESTS.filter(t=>subjOf(t)===sb);
   return`${head()}<main><button class="ghost small" id="hub">← Všechny předměty</button><h2 style="font-size:clamp(28px,5vw,38px);margin:18px 0 0">${SUBJ[sb][0]}</h2>
-<div class="tests">${list.map(t=>`<div class="card test"><h3>${esc(t.title)}</h3><div class="meta">${t.q.length} úloh · ${maxP(t)} bodů · ${esc(t.sub||'')}</div>
+${Object.entries(KIND).map(([kd,kn])=>{const L=list.filter(t=>kindOf(t)===kd);return L.length?`<h3 class="sec">${kn[0].toUpperCase()+kn.slice(1)}</h3><div class="tests" style="margin-top:8px">${L.map(t=>`<div class="card test"><h3>${esc(t.title)}</h3><div class="meta">${t.q.length} úloh · ${maxP(t)} bodů · ${esc(t.sub||'')}</div>
 <div class="meta">Časový limit ${t.min} minut</div>
-<div class="row" style="margin-top:14px"><button class="big" data-go="${t.id}">Začít test</button></div></div>`).join('')}</div>
-${vProg(sb)}</main>`}
+<div class="row" style="margin-top:14px"><button class="big" data-go="${t.id}">Začít test</button></div></div>`).join('')}</div>`:''}).join('')}
+${progAll(sb)}</main>`}
 function vHub(){const h=hist();
   return`${head()}<section class="hero"><div class="in"><h2>Ahoj${hi()}! Co budeme trénovat?</h2><p>Vyber si předmět. Úlohy přijdou jedna po druhé. Na konci uvidíš, jak ti to šlo, a chyby si opravíš.</p></div></section>
 <main><div class="subjs">${Object.entries(SUBJ).map(([k,[n,d]])=>{const ts=TESTS.filter(t=>subjOf(t)===k),last=h.filter(r=>ts.some(t=>t.id===r.t)).slice(-1)[0];
   return`<button class="subj" data-subj="${k}"><b>${n}</b><span>${esc(d)}</span><span>${ts.length} ${ts.length===1?'test':ts.length<5?'testy':'testů'}${last?` · naposledy ${Math.round(last.p/last.m*100)} %`:''}</span></button>`}).join('')}</div>
-${vProg('')}</main>`}
-function vProg(sb){const h=hist().filter(r=>!sb||subjOf(TESTS.find(t=>t.id===r.t)||{})===sb);if(!h.length)return'';const last=h.slice(-20);
+${Object.keys(SUBJ).map(progAll).join('')}</main>`}
+function vProg(sb,kd){const h=hist().filter(r=>{const t=TESTS.find(t=>t.id===r.t)||{};return subjOf(t)===sb&&kindOf(t)===kd});if(!h.length)return'';const last=h.slice(-20);
   const pc=r=>Math.round(r.p/r.m*100),avg=a=>a.length?Math.round(a.reduce((s,r)=>s+pc(r),0)/a.length):0;
   const a5=avg(h.slice(-5)),b5=avg(h.slice(-10,-5));const trend=h.length<6?'':a5>b5?`o ${a5-b5} % lépe`:a5<b5?`o ${b5-a5} % hůř`:'stejně';
   const tn=id=>(TESTS.find(t=>t.id===id)||{title:id}).title;
   const mins=Math.round(h.reduce((s,r)=>s+(r.sec||0)+(r.rvs||0),0)/60);
-  return`<h3 class="sec">Tvůj pokrok${sb?' – '+SUBJ[sb][0].toLowerCase():''}</h3><div class="card"><div class="kpi"><div><b>${h.length}</b>testů</div><div><b>${a5} %</b>průměr posledních 5</div><div><b>${mins} min</b>celkem trénování</div>${trend?`<div><b>${trend}</b>než 5 předchozích</div>`:''}</div>
+  return`<h3 class="sec">Pokrok: ${SUBJ[sb][0].toLowerCase()}, ${KIND[kd]}</h3><div class="card"><div class="kpi"><div><b>${h.length}</b>testů</div><div><b>${a5} %</b>průměr posledních 5</div><div><b>${mins} min</b>celkem trénování</div>${trend?`<div><b>${trend}</b>než 5 předchozích</div>`:''}</div>
 <div class="chart" aria-label="Úspěšnost napoprvé">${last.map(r=>`<div class="col" title="${esc(r.d)}: ${pc(r)} %"><em>${pc(r)}</em><span style="height:${Math.max(4,pc(r))}%" class="${pc(r)>=70?'g':pc(r)>=50?'o':'r'}"></span><small>${esc(String(r.d).split(' ').slice(0,2).join(''))}</small></div>`).join('')}</div>
 <p class="note" style="margin-top:0">Sloupce: kolik procent bodů jsi měl napoprvé (posledních ${last.length} testů).</p>
 <details><summary>Pro rodiče: všechny pokusy</summary><div class="scroll"><table class="stack"><thead><tr><th>Kdy</th><th>Test</th><th>Body napoprvé</th><th>Čas testu</th><th>Nestihl</th><th>Chybné úlohy</th><th>Oprava</th></tr></thead><tbody>
