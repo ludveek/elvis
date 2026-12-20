@@ -256,7 +256,9 @@ const basicsBox=q=>(q.topic||[]).filter(k=>BASICS[k]).map(k=>`<div class="basics
 
 /* ---- pomocník (vyskakovací okna) ---- */
 let pop=null,toast='';
-function vPop(){if(!pop)return'';const t=T(),q=t.q[pop.i??S.cur];
+function vPop(){if(!pop)return'';
+  if(pop.k==='warm'){const t=TESTS.find(x=>x.id===pop.id),w=TESTS.find(x=>x.id===pop.w);return`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Pomocník</div><h3>Chceš se nejdřív rozehřát${hi()}?</h3><p>Než začneš <b>${esc(t.title)}</b>, můžeš si dát krátké cvičení: ${w.q.length} lehčích úloh na ${w.min} minut.</p><div class="row"><button class="big" data-run="${w.id}">Ano, krátké cvičení</button><button class="ghost" data-run="${t.id}">Rovnou test</button></div></div></div>`}
+const t=T(),q=t.q[pop.i??S.cur];
   const box=(inner)=>`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Pomocník</div>${inner}</div></div>`;
   if(pop.k==='start'){const tips=[...TIPS].sort(()=>Math.random()-.5).slice(0,3);
     return box(`<h3>Ahoj${hi()}! Než začneš:</h3><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.timed?`<p>Na test máš <b>${S.mins[t.id]||t.min} minut</b>. Čas běží vpravo nahoře.</p>`:''}<div class="row"><button class="big" data-pop="close">Jdu na to</button></div>`)}
@@ -284,7 +286,7 @@ function vStart(){if(!SUBJ[S.subj])S.subj='m';const sb=S.subj,h=hist();
   const list=TESTS.filter(t=>subjOf(t)===sb).sort((x,y)=>y.title.localeCompare(x.title,'cs')),pc=r=>Math.round(r.p/r.m*100);
   return`${head('',1)}<section class="hero"><div class="in"><h2>Ahoj${hi()}! Co budeme trénovat?</h2><p>Úlohy přijdou jedna po druhé. Na konci uvidíš, jak ti to šlo, a chyby si opravíš.</p></div></section>
 <main style="padding-top:14px">${seg()}
-${Object.entries(KIND).map(([kd,kn])=>{const L=list.filter(t=>kindOf(t)===kd);return L.length?`<h3 class="sec">${kn[0].toUpperCase()+kn.slice(1)}</h3><div class="tests" style="margin-top:8px">${L.map(t=>{const a=h.filter(r=>r.t===t.id),l=a[a.length-1];return`<div class="card test"><h3>${esc(t.title)}</h3><div class="meta">${t.q.length} úloh · ${maxP(t)} bodů · ${t.min} minut</div><div class="meta">${esc(t.sub||'')}</div>
+${Object.entries(KIND).filter(([kd])=>kd==='p').map(([kd,kn])=>{const L=list.filter(t=>kindOf(t)===kd);return L.length?`<h3 class="sec">Testy z přijímaček (Cermat)</h3><div class="tests" style="margin-top:8px">${L.map(t=>{const a=h.filter(r=>r.t===t.id),l=a[a.length-1];return`<div class="card test"><h3>${esc(t.title)}</h3><div class="meta">${t.q.length} úloh · ${maxP(t)} bodů · ${t.min} minut</div><div class="meta">${esc(t.sub||'')}</div>
 <div>${l?`<span class="badge ${pc(l)>=70?'g':pc(l)<50?'r':''}">naposledy ${pc(l)} %</span> <span class="meta" style="font-size:14px">${a.length}× hotovo</span>`:'<span class="badge">ještě nezkoušeno</span>'}</div>
 <div class="row"><button class="big" data-go="${t.id}">${l?'Zkusit znovu':'Začít test'}</button></div></div>`}).join('')}</div>`:''}).join('')}</main>`}
 const vHub=vStart;
@@ -332,7 +334,7 @@ ${S.timeout?'<div class="msg info">Čas vypršel. Co jsi nestihl, počítá se j
 <div class="bar"><span style="width:${pct}%"></span></div><p style="font-size:21px;font-weight:700;margin:0">${praise}</p>
 <p style="margin:6px 0 0;color:var(--soft)">Správně ${r.ok.length-wrong} z ${r.ok.length} úloh · čas ${mmss(S.used)}</p>
 <div class="grid">${r.ok.map((o,i)=>`<div class="cell ${o?'cy':'cn'}">${esc(qn(t.q[i],i))}<small>${o?'dobře':'chyba'}</small></div>`).join('')}</div>
-<div class="row">${wrong?`<button class="big" id="rv">Opravit chyby (${wrong})</button>`:`<button class="big" id="solv">Prohlédnout řešení</button>`}<button class="ghost" id="home">Domů</button></div></div></main>`}
+<div class="row">${wrong?`<button class="big" id="rv">Opravit chyby (${wrong})</button>`:`<button class="big" id="solv">Prohlédnout řešení</button>`}<button class="ghost" id="home">Domů</button>${S.next&&S.next!==t.id?`<button class="big" data-run="${S.next}">Teď ostrý test →</button>`:''}</div></div></main>`}
 
 function vReview(){const t=T(),R=S.rv,i=R.list[R.pos],q=t.q[i],st=R.st,solved=R.done[i];
   return`${head(`<span class="pill">Oprava ${R.pos+1} / ${R.list.length}</span>`)}<main><div class="card" id="qc">
@@ -353,11 +355,11 @@ function vDone(){const t=T(),r=S.res,fixed=S.rv?S.rv.list.length:0;
 <main><h3 class="sec">Celé výpočty</h3><p style="margin:0 0 14px;color:var(--soft)">Projdi si, jak se úlohy počítají. Ty, cos měl napoprvé špatně, jsou nahoře.</p>
 ${t.q.map((q,i)=>({q,i})).sort((a,b)=>r.ok[a.i]-r.ok[b.i]||a.i-b.i).map(({q,i})=>`<div class="card" style="margin-bottom:14px"><div class="qh"><span>Úloha ${esc(qn(q,i))}</span><span style="color:${r.ok[i]?'var(--ok)':'var(--bad)'}">${r.ok[i]?'napoprvé dobře':'opraveno'}</span></div>
 <div style="font-size:18px">${q.t.map(fmt).join(' ')}</div>${solBox(q)}</div>`).join('')}
-<div class="row"><button class="big" data-go="${t.id}">Zkusit test znovu</button><button class="ghost" id="home">Domů</button></div></main>`}
+<div class="row">${S.next&&S.next!==t.id?`<button class="big" data-run="${S.next}">Teď ostrý test →</button>`:''}<button class="ghost" data-go="${t.id}">Zkusit znovu</button><button class="ghost" id="home">Domů</button></div></main>`}
 
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function render(){const V={start:vStart,test:vTest,result:vResult,review:vReview,done:vDone}[S.scr]||vStart;
-  if(S.scr!=='test'&&pop&&pop.k!=='bas'&&pop.k!=='read'&&pop.k!=='ask')pop=null;
+  if(S.scr!=='test'&&pop&&pop.k!=='warm'&&pop.k!=='bas'&&pop.k!=='read'&&pop.k!=='ask')pop=null;
   $('#app').innerHTML=V()+vPop()+vToast();tick();save();window.claude?.hot?.snapshot?.(()=>S);
   const inp=$('#a1')||$('#a2');if(inp&&(!pop||pop.k==='ask'))inp.focus({preventScroll:true})}
 
@@ -393,7 +395,9 @@ function encourage(){const t=T(),done=t.q.filter((_,i)=>S.ans[i]!=null&&S.ans[i]
   if(done===Math.ceil(t.q.length/2))say('half',`Máš za sebou polovinu${hi()}. Jen tak dál!`)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T();
-  if(b.dataset.go)return startTest(b.dataset.go);
+  if(b.dataset.run){const nx=pop&&pop.k==='warm'&&b.dataset.run===pop.w?pop.id:'';pop=null;startTest(b.dataset.run);S.next=nx;return}
+  if(b.dataset.go){const g=TESTS.find(x=>x.id===b.dataset.go),w=TESTS.find(x=>x.demo&&subjOf(x)===subjOf(g));
+    if(S.scr==='start'&&!g.demo&&w){pop={k:'warm',id:g.id,w:w.id};return render()}return startTest(b.dataset.go)}
   if(b.dataset.subj){S.subj=b.dataset.subj;return render()}
   if(b.dataset.tab){S.tab=b.dataset.tab;S.scr='start';scrollTo(0,0);return render()}
   if(b.dataset.say!=null){const q=S.scr==='review'?t.q[S.rv.list[S.rv.pos]]:t.q[S.cur];return speak([...(q.ctx||[]),...q.t])}
