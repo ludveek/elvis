@@ -476,7 +476,7 @@ ${t.q.map((q,i)=>({q,i})).sort((a,b)=>r.ok[a.i]-r.ok[b.i]||a.i-b.i).map(({q,i})=
 
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function render(){const V={start:vStart,test:vTest,result:vResult,review:vReview,done:vDone}[S.scr]||vStart;
-  if(S.scr!=='test'&&pop&&pop.k!=='warm'&&pop.k!=='bas'&&pop.k!=='read'&&pop.k!=='ask')pop=null;
+  if(S.scr!=='test'&&pop&&pop.k!=='warm'&&pop.k!=='bas'&&pop.k!=='read'&&pop.k!=='ask'&&pop.k!=='acct')pop=null;
   $('#app').innerHTML=V()+vPop()+vToast();tick();save();window.claude?.hot?.snapshot?.(()=>S);
   const inp=$('#a1')||$('#a2');if(inp&&(!pop||pop.k==='ask'))inp.focus({preventScroll:true})}
 

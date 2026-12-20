@@ -4232,7 +4232,7 @@ async function cloudPush(inner){if(!CL.u)return;const F=FB;try{const todo=rawHis
   if(!inner&&CL.st!=='ok'){CL.st='ok';render()}}catch(e){CL.st='err';CL.msg=e.code||String(e);if(!inner)render();else throw e}}
 function login(sel){pop=null;CL.st='sync';render();const pr=new FB.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});FB.signInWithPopup(CL.auth,pr).catch(e=>{CL.st=e.code==='auth/popup-closed-by-user'?'':'err';CL.msg=e.code;render()})}
 function cloudChip(){if(!cloudOK()||!CL.ready)return'';return CL.u?`<button class="ghost cchip" id="acct" aria-label="Účet" title="${esc(CL.u.email||'')}">${CL.st==='sync'?'☁ …':CL.st==='err'?'☁ !':'☁ ✓'}</button>`:`<button class="ghost cchip" id="login">Přihlásit</button>`}
-const BUILD='20.12. 20:32';
+const BUILD='20.12. 21:17';
 function vAcct(){if(!cloudOK())return`<h3 class="sec">Účet</h3><div class="card"><p style="margin:0">Výsledky jsou uložené jen v tomto zařízení. Přihlášení a synchronizace mezi zařízeními fungují na adrese <b>ludveek.github.io/elvis</b>.</p></div>`;
   if(!CL.ready)return'';
   return`<h3 class="sec">Účet</h3><div class="card">${CL.u?`<p style="margin:0">Výsledky se ukládají k účtu <b>${esc(CL.u.email||CL.u.displayName||'')}</b> a jsou stejné na všech zařízeních. ${CL.st==='sync'?'Synchronizuji…':CL.st==='err'?`<b style="color:var(--bad)">Synchronizace selhala (${esc(CL.msg||'')}).</b>`:'Vše uloženo ✓'}</p><p class="note" style="margin-top:6px">Verze aplikace: ${BUILD}</p><div class="row"><button class="ghost" id="resync">Synchronizovat</button><button class="ghost" id="logout">Odhlásit</button></div>`
@@ -4352,7 +4352,7 @@ ${t.q.map((q,i)=>({q,i})).sort((a,b)=>r.ok[a.i]-r.ok[b.i]||a.i-b.i).map(({q,i})=
 
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function render(){const V={start:vStart,test:vTest,result:vResult,review:vReview,done:vDone}[S.scr]||vStart;
-  if(S.scr!=='test'&&pop&&pop.k!=='warm'&&pop.k!=='bas'&&pop.k!=='read'&&pop.k!=='ask')pop=null;
+  if(S.scr!=='test'&&pop&&pop.k!=='warm'&&pop.k!=='bas'&&pop.k!=='read'&&pop.k!=='ask'&&pop.k!=='acct')pop=null;
   $('#app').innerHTML=V()+vPop()+vToast();tick();save();window.claude?.hot?.snapshot?.(()=>S);
   const inp=$('#a1')||$('#a2');if(inp&&(!pop||pop.k==='ask'))inp.focus({preventScroll:true})}
 
