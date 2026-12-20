@@ -54,6 +54,12 @@ main{max-width:860px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .paper{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgb(0 0 0/.05);margin-top:20px;margin-bottom:40px}
 .tests{display:grid;gap:14px;margin-top:20px}
 .test{position:relative}
+.plan{margin:0 0 12px;padding:16px 18px}.plan.due{border-left:6px solid #d99a00}.plan.okp{border-left:6px solid var(--ok)}
+.ptop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.streak{display:flex;flex-direction:column;align-items:center;color:var(--soft);font-size:13px}.streak b{font-size:26px;color:var(--ink)}
+.week{display:flex;gap:6px;margin-top:10px}.week div{flex:1;max-width:56px;text-align:center;border-radius:8px;padding:4px 0;background:var(--page);font-weight:800}.week small{display:block;font-size:12px;color:var(--soft);font-weight:600}
+.week .y{background:var(--okbg);color:var(--ok)}.week .x{background:var(--badbg);color:var(--bad)}.week .na{opacity:.35}.week .td{outline:2px dashed var(--line)}
+.recs{margin-top:10px}.rec{border-color:var(--brand)}.rec .who{margin-bottom:2px}
+
 .seg button{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15}.seg small{font-size:13px;font-weight:600;opacity:.85}
 .sumline{display:flex;flex-wrap:wrap;gap:6px 22px;margin:2px 0 6px;color:var(--soft);font-size:15px}.sumline b{color:var(--ink)}
 .att{margin-top:6px;border-radius:8px;outline:none;cursor:pointer}
@@ -3032,7 +3038,7 @@ function say(key,html){if(!S.guide||S.said[key])return;S.said[key]=1;toast=html}
 /* ---- obrazovky ---- */
 const SUBJ={m:['Matematika','Početní a slovní úlohy, geometrie, grafy'],c:['Čeština','Čtení s porozuměním, pravopis, mluvnice']};
 const subjOf=t=>t.subj||'m';
-const KIND={p:'celé testy',k:'krátká cvičení'};const kindOf=t=>t.demo?'k':'p';
+const KIND={p:'celé testy',k:'krátká cvičení',w:'trénink slabin'};const kindOf=t=>t.weak?'w':t.demo?'k':'p';
 const progAll=sb=>Object.keys(KIND).map(k=>vProg(sb,k)).join('');
 const PC=r=>Math.round(r.p/r.m*100),AVG=a=>a.length?Math.round(a.reduce((s,r)=>s+PC(r),0)/a.length):0;
 function subjStat(sb){const h=hist().filter(r=>{const t=TESTS.find(t=>t.id===r.t);return t&&subjOf(t)===sb&&kindOf(t)==='p'});if(!h.length)return null;
@@ -3045,15 +3051,60 @@ function attBox(a){const last=a.slice(-14),cl=x=>x>=70?'g':x>=50?'o':'r';
   return`<div class="att" tabindex="0" aria-label="Historie pokusů – ťukni pro detail"><div class="spk">${last.map(r=>`<i class="${cl(PC(r))}" style="height:${Math.max(8,PC(r))}%"></i>`).join('')}<span>${a.length>1?(PC(a[a.length-1])>PC(a[a.length-2])?'↑ ':PC(a[a.length-1])<PC(a[a.length-2])?'↓ ':'→ '):''}detail ▾</span></div>
 <div class="pop"><h4>Všechny pokusy (${a.length})</h4><table><thead><tr><th>Kdy</th><th>Body</th><th>Čas</th><th>Chyby</th><th>Oprava</th></tr></thead><tbody>${a.slice().reverse().map(r=>`<tr><td>${esc(r.d)}</td><td><b style="color:var(--${PC(r)>=70?'ok':PC(r)>=50?'soft':'bad'})">${PC(r)} %</b> (${r.p}/${r.m})</td><td>${mmss(r.sec||0)}${r.to?' ⏰':''}</td><td>${(r.bad||[]).length}${r.miss?` (${r.miss} prázdné)`:''}</td><td>${r.fix?'✓':r.bad&&r.bad.length?'—':'✓'}</td></tr>`).join('')}</tbody></table></div></div>`}
 function vStart(){if(!SUBJ[S.subj])S.subj='m';const sb=S.subj,h=hist();
-  if(S.tab==='stats'){const body=progAll(sb)+vTopics(sb)+vTests(sb);
+  if(S.tab==='stats'){const body=vWeek()+progAll(sb)+vTopics(sb)+vSlow(sb)+vTests(sb);
     return`${head('',1)}<main><h2 style="font-size:clamp(26px,4.5vw,34px);margin:6px 0 10px">Pokrok a statistiky</h2>${seg()}${body||`<div class="card empty"><b>Zatím tu nic není.</b><br>Až dokončíš první test z předmětu ${SUBJ[sb][0].toLowerCase()}, uvidíš tady grafy a rozbor.</div>`}</main>`}
   const list=TESTS.filter(t=>subjOf(t)===sb).sort((x,y)=>y.title.localeCompare(x.title,'cs')),pc=r=>Math.round(r.p/r.m*100);
   return`${head('',1)}<section class="hero"><div class="in"><h2>Ahoj${hi()}! Co budeme trénovat?</h2><p>Úlohy přijdou jedna po druhé. Na konci uvidíš, jak ti to šlo, a chyby si opravíš.</p></div></section>
-<main style="padding-top:14px">${seg()}${sumLine(sb)}
+<main style="padding-top:14px">${vPlan()}${seg()}${sumLine(sb)}${vRec(sb,list)}
 ${Object.entries(KIND).filter(([kd])=>kd==='p').map(([kd,kn])=>{const L=list.filter(t=>kindOf(t)===kd);return L.length?`<h3 class="sec">Testy z přijímaček (Cermat)</h3><div class="tests" style="margin-top:8px">${L.map(t=>{const a=h.filter(r=>r.t===t.id),l=a[a.length-1];return`<div class="card test"><h3>${esc(t.title)}</h3><div class="meta">${t.q.length} úloh · ${maxP(t)} bodů · ${t.min} minut</div><div class="meta">${esc(t.sub||'')}</div>
 <div>${l?`<span class="badge ${pc(l)>=70?'g':pc(l)<50?'r':''}">naposledy ${pc(l)} %</span> <span class="meta" style="font-size:14px">${a.length}× hotovo${a.length>1?` · nejlépe ${Math.max(...a.map(pc))} %`:''}</span>`:'<span class="badge">ještě nezkoušeno</span>'}</div>${l?attBox(a):''}
 <div class="row"><button class="big" data-go="${t.id}">${l?'Zkusit znovu':'Začít test'}</button></div></div>`}).join('')}</div>`:''}).join('')}</main>`}
 const vHub=vStart;
+const DAY=864e5,dkey=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()};
+const fullH=()=>hist().filter(r=>{const t=TESTS.find(t=>t.id===r.t);return t&&kindOf(t)==='p'});
+const DN=['Ne','Po','Út','St','Čt','Pá','So'];
+function plan(){const h=fullH(),today=dkey(Date.now());const start=h.length?dkey(Math.min(...h.map(r=>r.id))):today;
+  const days=Math.round((today-start)/DAY)+1,done=h.length,cnt=d=>h.filter(r=>dkey(r.id)===d).length,todayN=cnt(today),debt=Math.max(0,days-done);
+  let st=0;for(let d=today;d>=start;d-=DAY){if(cnt(d))st++;else if(d!==today)break}
+  const week=[...Array(7)].map((_,i)=>{const d=today-(6-i)*DAY;return{d,n:cnt(d),fut:d<start}});return{days,done,todayN,debt,st,week,ahead:done-days}}
+function vPlan(){const P=plan();
+  const msg=P.debt===0?(P.todayN?`<b>Dnešní test máš hotový ✓</b>${P.ahead>0?` Máš náskok ${P.ahead} ${P.ahead===1?'test':P.ahead<5?'testy':'testů'}.`:''}`:`<b>Dnešek máš splněný ✓</b> Máš náskok, klidně si dnes odpočiň.`)
+   :P.debt===1?'<b>Dnes tě čeká 1 test.</b>':`<b>Dnes tě čekají ${P.debt} ${P.debt<5?'testy':'testů'}</b> – 1 dnešní a ${P.debt-1} ${P.debt-1===1?'dohnat':'dohnat'} z vynechaných dnů.`;
+  return`<div class="card plan ${P.debt?'due':'okp'}"><div class="ptop"><div><div class="who">Denní plán · 1 test denně</div><p style="margin:4px 0 0">${msg}</p></div>${P.st>1?`<div class="streak"><b>${P.st}</b>dní v řadě</div>`:''}</div>
+<div class="week">${P.week.map(w=>`<div class="${w.fut?'na':w.n?'y':w.d===dkey(Date.now())?'td':'x'}"><small>${DN[new Date(w.d).getDay()]}</small><span>${w.fut?'':w.n?(w.n>1?w.n+'×':'✓'):w.d===dkey(Date.now())?'·':'✗'}</span></div>`).join('')}</div></div>`}
+function recTest(sb,list){const h=hist(),L=list.filter(t=>kindOf(t)==='p');if(!L.length)return null;const pc=r=>Math.round(r.p/r.m*100);
+  const un=L.filter(t=>!h.some(r=>r.t===t.id));if(un.length)return{t:un[0],why:`Ještě jsi ho nedělal. Zbývá ${un.length} ${un.length===1?'nezkoušený test':un.length<5?'nezkoušené testy':'nezkoušených testů'}.`};
+  const sc=L.map(t=>{const a=h.filter(r=>r.t===t.id);return{t,l:pc(a[a.length-1])}}).sort((x,y)=>x.l-y.l)[0];return{t:sc.t,why:`Tady se ti posledně dařilo nejméně (${sc.l} %).`}}
+function topicStat(sb){const A={};hist().forEach(r=>{const t=TESTS.find(t=>t.id===r.t);if(!t||subjOf(t)!==sb||!r.it)return;r.it.forEach(([n,tp,o])=>(tp?tp.split(','):[]).forEach(k=>{const a=A[k]=A[k]||{n:0,ok:0};a.n++;if(o)a.ok++}))});
+  return Object.entries(A).map(([k,a])=>({k,n:a.n,pc:Math.round(a.ok/a.n*100)})).filter(x=>x.n>=2).sort((x,y)=>x.pc-y.pc)}
+function weakPick(sb){const ts=topicStat(sb);if(!ts.length)return null;let W=ts.filter(x=>x.pc<75).slice(0,3);if(!W.length)W=ts.slice(0,2);const wk=new Set(W.map(x=>x.k));
+  const h=hist(),bad=new Set();h.forEach(r=>(r.it||[]).forEach(([n,tp,o])=>{if(!o)bad.add(r.t+'|'+n)}));
+  const C=[];TESTS.filter(t=>subjOf(t)===sb&&kindOf(t)==='p').forEach(t=>t.q.forEach((q,i)=>{if((q.topic||[]).some(k=>wk.has(k)))C.push({id:t.id,i,s:(bad.has(t.id+'|'+qn(q,i))?2:h.some(r=>r.t===t.id)?0:1)+Math.random()})}));
+  C.sort((a,b)=>b.s-a.s);const out=[],per={};for(const c of C){if((per[c.id]||0)>=3)continue;per[c.id]=(per[c.id]||0)+1;out.push([c.id,c.i]);if(out.length>=10)break}
+  return out.length?{sb,k:[...wk],q:out}:null}
+function mkWeak(w){const i=TESTS.findIndex(t=>t.id==='slabiny');if(i>=0)TESTS.splice(i,1);
+  const q=w.q.map(([id,j],n)=>{const t=TESTS.find(t=>t.id===id),o=t&&t.q[j];if(!o)return null;const c={...o,n:String(n+1)};if(c.grp){delete c.grp;c.p=1}return c}).filter(Boolean);
+  if(!q.length)return;TESTS.push({id:'slabiny',weak:1,subj:w.sb,title:'Trénink slabin',sub:(w.k||[]).map(TN).join(', '),min:Math.max(10,Math.round(q.length*1.5)),q})}
+function vRec(sb,list){const r=recTest(sb,list),ts=topicStat(sb),W=ts.filter(x=>x.pc<75).slice(0,3);const wn=(W.length?W:ts.slice(0,2)).map(x=>TN(x.k));
+  return`<div class="tests recs">${r?`<div class="card test rec"><div class="who">Doporučený test</div><h3>${esc(r.t.title)}</h3><div class="meta">${esc(r.why)}</div><div class="row"><button class="big" data-go="${r.t.id}">Začít</button></div></div>`:''}
+${wn.length?`<div class="card test rec"><div class="who">Trénink slabin · 10 úloh · asi 15 minut</div><h3>${esc(wn.join(', '))}</h3><div class="meta">Úlohy z testů na to, co ti zatím jde nejhůř. Nejdřív ty, které jsi už jednou spletl.</div><div class="row"><button class="ghost" id="weak">Trénovat slabiny</button></div></div>`:''}</div>`}
+function vSlow(sb){const h=hist().filter(r=>{const t=TESTS.find(t=>t.id===r.t);return t&&subjOf(t)===sb&&r.it&&r.exp}).slice(-5);
+  const L=[];h.forEach(r=>r.it.forEach(([n,tp,o,e,sec])=>{if(sec>2*r.exp)L.push({r,n,tp,o,sec})}));if(!L.length)return'';L.sort((a,b)=>b.sec-a.sec);
+  const tn=id=>(TESTS.find(t=>t.id===id)||{title:id}).title,A={};L.forEach(x=>(x.tp?x.tp.split(','):['x']).forEach(k=>A[k]=(A[k]||0)+1));const top=Object.entries(A).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>TN(k));
+  return`<h3 class="sec">Kde se zdržuješ</h3><div class="card"><p style="margin-top:0">Úlohy, na kterých jsi strávil víc než dvojnásobek průměrného času (posledních 5 testů). Nejčastěji: <b>${esc(top.join(', '))}</b>.</p><div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Úloha</th><th>Čas</th><th>Výsledek</th></tr></thead><tbody>
+${L.slice(0,10).map(x=>`<tr><td data-l="Test">${esc(tn(x.r.t))}</td><td data-l="Úloha">${esc(x.n)}</td><td data-l="Čas">${mmss(x.sec)} <small style="color:var(--soft)">(průměr ${mmss(x.r.exp)})</small></td><td data-l="Výsledek">${x.o?'dobře':'chyba'}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">Tip: když úloha trvá moc dlouho, přeskoč ji a vrať se k ní na konci.</p></div>`}
+function vWeek(){const h=fullH(),now=Date.now(),w0=dkey(now)-6*DAY,w1=w0-7*DAY;const a=h.filter(r=>r.id>=w0),b=h.filter(r=>r.id>=w1&&r.id<w0);
+  const all=hist().filter(r=>r.id>=w0),mins=Math.round(all.reduce((s,r)=>s+(r.sec||0)+(r.rvs||0),0)/60);
+  const P=plan(),avg=AVG(a),pavg=AVG(b),fixed=a.filter(r=>r.fix).length,wr=a.filter(r=>r.bad&&r.bad.length).length;
+  const tp=k=>{const A={};k.forEach(r=>(r.it||[]).forEach(([n,t,o])=>(t?t.split(','):[]).forEach(x=>{const q=A[x]=A[x]||[0,0];q[0]++;if(o)q[1]++})));return A};
+  const TA=tp(a),TB=tp(b),ch=Object.keys(TA).filter(k=>TB[k]&&TA[k][0]>=2&&TB[k][0]>=2).map(k=>({k,d:Math.round(TA[k][1]/TA[k][0]*100-TB[k][1]/TB[k][0]*100)}));
+  const up=ch.filter(x=>x.d>=10).sort((x,y)=>y.d-x.d).slice(0,3).map(x=>TN(x.k)),dn=ch.filter(x=>x.d<=-10).sort((x,y)=>x.d-y.d).slice(0,3).map(x=>TN(x.k));
+  if(!h.length&&!all.length)return'';
+  return`<h3 class="sec">Souhrn za posledních 7 dní</h3><div class="card"><div class="kpi"><div><b>${a.length} / 7</b>celých testů (cíl 1 denně)</div><div><b>${mins} min</b>trénování</div>${a.length?`<div><b>${avg} %</b>průměr${b.length?` (předtím ${pavg} %)`:''}</div>`:''}<div><b>${fixed} / ${wr}</b>dokončených oprav</div>${P.debt?`<div><b style="color:var(--bad)">${P.debt}</b>testů k dohnání</div>`:''}</div>
+${up.length?`<p style="margin:4px 0">Zlepšil se v: <b>${esc(up.join(', '))}</b></p>`:''}${dn.length?`<p style="margin:4px 0">Zhoršil se v: <b>${esc(dn.join(', '))}</b></p>`:''}
+<p class="note" style="margin-top:10px">Srovnává se jen sám se sebou: tento týden proti předchozímu.</p></div>`}
+
 const TN=k=>BASICS[k]?BASICS[k][0]:k==='x'?'Ostatní':k;
 function vTests(sb){const h=hist();const ts=TESTS.filter(t=>subjOf(t)===sb);
   const rows=ts.map(t=>{const a=h.filter(r=>r.t===t.id),pc=r=>Math.round(r.p/r.m*100);return{t,a,last:a.length?pc(a[a.length-1]):null,best:a.length?Math.max(...a.map(pc)):null,avg:a.length?Math.round(a.reduce((s,r)=>s+pc(r),0)/a.length):null}}).filter(x=>x.a.length);
@@ -3097,7 +3148,7 @@ ${S.timeout?'<div class="msg info">Čas vypršel. Co jsi nestihl, počítá se j
 <p style="margin:10px 0 0;font-weight:700;color:var(--soft)">Tvoje body</p><div class="n">${r.p}<span style="font-size:.4em;color:var(--soft)"> / ${r.m}</span></div>
 <div class="bar"><span style="width:${pct}%"></span></div><p style="font-size:21px;font-weight:700;margin:0">${praise}</p>
 <p style="margin:6px 0 0;color:var(--soft)">Správně ${r.ok.length-wrong} z ${r.ok.length} úloh · čas ${mmss(S.used)}</p>
-<div class="grid">${r.ok.map((o,i)=>`<div class="cell ${o?'cy':'cn'}">${esc(qn(t.q[i],i))}<small>${o?'dobře':'chyba'}</small></div>`).join('')}</div>
+<div class="grid">${r.ok.map((o,i)=>`<div class="cell ${o?'cy':'cn'}">${esc(qn(t.q[i],i))}<small>${o?'dobře':'chyba'}${(S.qt||{})[i]>2*qExp(t)?` · ⏱ ${mmss(S.qt[i])}`:''}</small></div>`).join('')}</div>
 <div class="row">${wrong?`<button class="big" id="rv">Opravit chyby (${wrong})</button>`:`<button class="big" id="solv">Prohlédnout řešení</button>`}<button class="ghost" id="home">Domů</button>${S.next&&S.next!==t.id?`<button class="big" data-run="${S.next}">Teď ostrý test →</button>`:''}</div></div></main>`}
 
 function vReview(){const t=T(),R=S.rv,i=R.list[R.pos],q=t.q[i],st=R.st,solved=R.done[i];
@@ -3128,22 +3179,24 @@ function render(){const V={start:vStart,test:vTest,result:vResult,review:vReview
   const inp=$('#a1')||$('#a2');if(inp&&(!pop||pop.k==='ask'))inp.focus({preventScroll:true})}
 
 /* ---- logika testu ---- */
+function qtick(){if(S.scr!=='test')return;const n=Date.now();S.qt=S.qt||{};S.qt[S.cur]=(S.qt[S.cur]||0)+Math.max(0,n-(S.qs||n))/1000;S.qs=n}
+const qExp=t=>t.min*60/t.q.length;
 function startTest(id){const t=TESTS.find(x=>x.id===id);const mn=$('#mn-'+id);
   const m=t.min;S.mins[id]=m;
-  Object.assign(S,{scr:'test',tid:id,ans:{},cur:0,start:Date.now(),endAt:S.timed?Date.now()+m*60000:0,used:0,timeout:false,res:null,rv:null,asked:{},said:{}});
+  Object.assign(S,{scr:'test',tid:id,ans:{},cur:0,qt:{},qs:Date.now(),start:Date.now(),endAt:S.timed?Date.now()+m*60000:0,used:0,timeout:false,res:null,rv:null,asked:{},said:{}});
   toast='';pop=S.guide?{k:'start'}:null;render()}
 function grab(){const i=$('#a1');if(i)S.ans[S.cur]=i.value.trim()}
-function go(n){const t=T();S.cur=Math.min(Math.max(n,0),t.q.length-1);
+function go(n){const t=T();qtick();S.cur=Math.min(Math.max(n,0),t.q.length-1);
   const q=t.q[S.cur],ck=ctxKey(q,S.cur);
   if(S.guide&&!pop&&isWord(q)&&!S.asked[ck]&&(S.ans[S.cur]==null||S.ans[S.cur]==='')){S.asked[ck]=1;pop={k:'ask',i:S.cur}}
   render()}
 function nextOpen(){const t=T();for(let k=1;k<=t.q.length;k++){const j=(S.cur+k)%t.q.length;if(S.ans[j]==null||S.ans[j]==='')return j}return-1}
-function finish(timeout){const t=T();grab();S.used=(Date.now()-S.start)/1000;S.timeout=!!timeout;pop=null;toast='';
+function finish(timeout){const t=T();grab();qtick();S.used=(Date.now()-S.start)/1000;S.timeout=!!timeout;pop=null;toast='';
   const ok=t.q.map((q,i)=>check(q,S.ans[i]));const p=points(t,ok,S.ans);
   S.res={ok,p,m:maxP(t)};S.scr='result';
   try{const h=hist();const d=new Date();S.hid=Date.now();
     h.push({id:S.hid,d:d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),p,m:S.res.m,t:t.id,n:ok.length,ok:ok.filter(x=>x).length,sec:Math.round(S.used),lim:S.timed?S.mins[t.id]||t.min:0,to:S.timeout,miss:t.q.filter((_,i)=>S.ans[i]==null||S.ans[i]==='').length,bad:t.q.map((q,i)=>ok[i]?0:qn(q,i)).filter(x=>x),
-      it:t.q.map((q,i)=>[qn(q,i),(q.topic||[]).join(','),ok[i]?1:0,S.ans[i]==null||S.ans[i]===''?1:0])});
+      it:t.q.map((q,i)=>[qn(q,i),(q.topic||[]).join(','),ok[i]?1:0,S.ans[i]==null||S.ans[i]===''?1:0,Math.round((S.qt||{})[i]||0)]),exp:Math.round(qExp(t))});
     localStorage.setItem(LH,JSON.stringify(h.slice(-500)))}catch(e){}
   render()}
 function updHist(o){try{const h=hist(),r=h.find(x=>x.id===S.hid);if(r){Object.assign(r,o);localStorage.setItem(LH,JSON.stringify(h))}}catch(e){}}
@@ -3152,6 +3205,8 @@ function tick(){const c=$('#clock');if(!c||S.scr!=='test')return;const left=(S.e
   const tot=(S.endAt-S.start)/1000;
   if(tot>=1200&&left<600&&left>0&&!S.said.t10){say('t10',`Zbývá 10 minut${hi()}. Dodělej nejdřív úlohy, které umíš.`);render();return}
   if(left<120&&left>0&&!S.said.t2){say('t2','Poslední 2 minuty! Nic nenechávej prázdné, u výběru odpovědí aspoň tipni.');render();return}
+  const cq=((S.qt||{})[S.cur]||0)+(Date.now()-(S.qs||Date.now()))/1000,lim=Math.max(150,2.5*qExp(T()));
+  if(cq>lim&&left>60&&!S.said['slow'+S.cur]&&!pop){say('slow'+S.cur,`Na téhle úloze jsi už ${Math.floor(cq/60)} minuty${hi()}. Zkus ji přeskočit a vrátit se k ní na konci.`);render();return}
   if(left<=0)finish(true)}
 setInterval(tick,1000);
 function shake(){const c=$('#qc');if(c){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}}
@@ -3161,7 +3216,7 @@ function encourage(){const t=T(),done=t.q.filter((_,i)=>S.ans[i]!=null&&S.ans[i]
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T();
   if(b.dataset.run){const nx=pop&&pop.k==='warm'&&b.dataset.run===pop.w?pop.id:'';pop=null;startTest(b.dataset.run);S.next=nx;return}
   if(b.dataset.go){const g=TESTS.find(x=>x.id===b.dataset.go),w=TESTS.find(x=>x.demo&&subjOf(x)===subjOf(g));
-    if(S.scr==='start'&&!g.demo&&w){pop={k:'warm',id:g.id,w:w.id};return render()}return startTest(b.dataset.go)}
+    if(S.scr==='start'&&!g.demo&&!g.weak&&w){pop={k:'warm',id:g.id,w:w.id};return render()}return startTest(b.dataset.go)}
   if(b.dataset.subj){S.subj=b.dataset.subj;return render()}
   if(b.dataset.tab){S.tab=b.dataset.tab;S.scr='start';scrollTo(0,0);return render()}
   if(b.dataset.say!=null){const q=S.scr==='review'?t.q[S.rv.list[S.rv.pos]]:t.q[S.cur];return speak([...(q.ctx||[]),...q.t])}
@@ -3173,6 +3228,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.jump!=null){grab();return go(+b.dataset.jump)}
   if(b.dataset.ch){if(S.scr==='test')S.ans[S.cur]=b.dataset.ch;else S.rv.v=b.dataset.ch;return render()}
   switch(b.id){
+  case'weak':{const w=weakPick(S.subj);if(!w)return;S.weak=w;mkWeak(w);return startTest('slabiny')}
   case'readm':pop={k:'read',i:curQ(),line:0};return render();
   case'bas':pop={k:'bas',i:curQ()};return render();
   case'ok':{grab();const v=S.ans[S.cur];if(v==null||v===''){shake();return}
@@ -3205,7 +3261,7 @@ document.addEventListener('change',e=>{const el=e.target;
 document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='a1'){S.ans[S.cur]=e.target.value.trim();save()}if(id==='a2'){S.rv.v=e.target.value;save()}if(id==='nm'){S.name=e.target.value.trim().slice(0,30);save()}});
 
-function boot(d){const f=fresh();S=Object.assign(f,(d&&d.scr?d:null)||load()||{});Object.assign(S,{name:'Edo',timed:true,guide:true,mins:{}});S.mins=S.mins||{};for(const k in S.mins)if(!(S.mins[k]>=1&&S.mins[k]<=120))delete S.mins[k];S.asked=S.asked||{};S.said=S.said||{};
+function boot(d){const f=fresh();S=Object.assign(f,(d&&d.scr?d:null)||load()||{});Object.assign(S,{name:'Edo',timed:true,guide:true,mins:{}});S.mins=S.mins||{};for(const k in S.mins)if(!(S.mins[k]>=1&&S.mins[k]<=120))delete S.mins[k];S.asked=S.asked||{};S.said=S.said||{};S.qs=Date.now();if(S.weak)mkWeak(S.weak);
   if(!TESTS.some(t=>t.id===S.tid)){S.tid=TESTS[0].id;if(S.scr!=='start')S.scr='start'}
   if(S.scr==='test'&&S.timed&&S.endAt&&Date.now()>S.endAt){render();return finish(true)}render()}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
