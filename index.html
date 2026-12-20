@@ -4074,7 +4074,8 @@ tvorba:['Stavba slova',['Předpona je před kořenem: o-pevněný, nad-při-roze
 vyznam:['Význam slov',['Synonyma = podobný význam (získal – nabyl).','Antonyma = opačný význam (zásadní – nepodstatný).','Vždy dosaď slovo do věty a poslouchej, jestli dává stejný smysl.']],
 poezie:['Básně',['Slabiky počítej tleskáním: a-us-te-le-si = 5.','Rým = podobný zvuk na konci verše (chvojí – odstrojí).']],
 jednotky:['Jednotky času',['1 hodina = 60 minut','půl hodiny = 30 minut','čtvrt hodiny = 15 minut']]};
-const TIPS=['Čti zadání po větách. Po každé větě se zastav a řekni si, co z ní víš.','Důležitá čísla si piš na papír zkráceně.','Když nevíš, přeskoč a vrať se k tomu na konci.','Na konci zkontroluj, jestli výsledek dává smysl.','Nejdřív udělej úlohy, které umíš. Body jsou body.','U výběru odpovědí si výsledek nejdřív spočítej sám, pak ho najdi v nabídce.'];
+const TIPS={m:['Čti zadání po větách. Po každé větě se zastav a řekni si, co z ní víš.','Důležitá čísla si piš na papír zkráceně.','Když nevíš, přeskoč a vrať se k tomu na konci.','Na konci zkontroluj, jestli výsledek dává smysl.','Nejdřív udělej úlohy, které umíš. Body jsou body.','U výběru odpovědí si výsledek nejdřív spočítej sám, pak ho najdi v nabídce.'],
+c:['Výchozí text čti pomalu, po větách. Po každém odstavci si řekni, o čem byl.','U otázek „vyplývá z textu?“ hledej v textu přesné místo. Slova jako „prý“, „asi“, „až“ mění význam.','U pravopisu si řekni pravidlo nahlas: vyjmenovaná slova, shoda podmětu s přísudkem, vzory.','Když nevíš, přeskoč a vrať se k tomu na konci.','Nejdřív udělej úlohy, které umíš. Body jsou body.','U výběru odpovědí si nejdřív odpověz sám, pak to najdi v nabídce. Každou možnost si dosaď do věty.','U řazení částí textu hledej, co na sebe navazuje: kdo, kde, co se stalo předtím.']};
 
 const LS='trenink-prijimacky-v1',LH=LS+'-hist';
 const $=s=>document.querySelector(s);
@@ -4156,12 +4157,12 @@ function vPop(){if(!pop)return'';
 if(pop.k==='acct'){const u=CL.u;return`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Účet</div>${u?`<h3 style="margin-top:4px">Přihlášen jako</h3><p style="margin:0;font-weight:700;word-break:break-all">${esc(u.email||u.displayName||'')}</p><p class="note" style="margin-top:8px">${CL.st==='sync'?'Synchronizuji…':CL.st==='err'?`Synchronizace selhala (${esc(CL.msg||'')}).`:'Výsledky jsou uložené a stejné na všech zařízeních ✓'}</p><div class="row"><button class="big" id="switch">Přepnout účet</button><button class="ghost" id="logout">Odhlásit</button><button class="ghost" data-pop="close">Zavřít</button></div>`:`<h3>Nepřihlášen</h3><div class="row"><button class="big" id="login">Přihlásit přes Google</button><button class="ghost" data-pop="close">Zavřít</button></div>`}</div></div>`}
   const t=T(),q=t.q[pop.i??S.cur];
   const box=(inner)=>`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Pomocník</div>${inner}</div></div>`;
-  if(pop.k==='start'){const tips=[...TIPS].sort(()=>Math.random()-.5).slice(0,3);
+  if(pop.k==='start'){const tips=[...TIPS[subjOf(t)]||TIPS.m].sort(()=>Math.random()-.5).slice(0,3);
     return box(`<h3>Ahoj${hi()}! Než začneš:</h3><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.timed?`<p>Na test máš <b>${S.mins[t.id]||t.min} minut</b>. Čas běží vpravo nahoře.</p>`:''}<div class="row"><button class="big" data-pop="close">Jdu na to</button></div>`)}
   if(pop.k==='ask')return'';
   if(pop.k==='read'){const lines=[...(q.ctx||[]),...q.t],n=pop.line;
     if(n<lines.length)return box(`<h3>Čteme po větách</h3><p style="margin-top:0">Přečti si zvýrazněnou větu. Co z ní víš? Zapiš si to.</p><div class="read">${lines.map((l,j)=>`<div class="${j===n?'now':j<n?'past':''}">${fmt(l)}</div>`).join('')}</div><div class="row">${n>0?`<button class="ghost" data-pop="prev">Zpět</button>`:''}<button class="big" data-pop="next">Další věta</button></div>`);
-    return box(`<h3>Teď si to zapiš zkráceně</h3><p style="margin-top:0">Na papír stačí pár slov a čísla. Třeba takhle:</p><div class="notes">${(q.notes||autoNotes(q)).map(l=>`<div>${esc(l)}</div>`).join('')}${q.ask?`<div><b>? ${esc(q.ask)}</b></div>`:''}</div><p>Pak přemýšlej: co spočítám jako první?</p><div class="row"><button class="big" data-pop="close">Rozumím, jdu počítat</button><button class="ghost" data-pop="again">Přečíst znovu</button></div>`)}
+    return box(`<h3>Teď si to zapiš zkráceně</h3><p style="margin-top:0">${subjOf(t)==='c'?'Na papír stačí pár slov. Třeba takhle:':'Na papír stačí pár slov a čísla. Třeba takhle:'}</p><div class="notes">${(q.notes||autoNotes(q)).map(l=>`<div>${esc(l)}</div>`).join('')}${q.ask?`<div><b>? ${esc(q.ask)}</b></div>`:''}</div><p>Pak přemýšlej: co spočítám jako první?</p><div class="row"><button class="big" data-pop="close">Rozumím, jdu počítat</button><button class="ghost" data-pop="again">Přečíst znovu</button></div>`)}
   if(pop.k==='bas')return box(`<h3>Připomeň si</h3>${basicsBox(q)}<div class="row"><button class="big" data-pop="close">Díky</button></div>`);
   if(pop.k==='finish'){const miss=t.q.filter((_,i)=>S.ans[i]==null||S.ans[i]==='').length;
     return box(`<h3>${miss?'Opravdu odevzdat?':'Máš vyplněno všechno!'}</h3><p>${miss?`Ještě ti chybí ${miss} ${miss===1?'úloha':miss<5?'úlohy':'úloh'}. Ty se počítají jako chyba.`:'Chceš test odevzdat, nebo si ještě něco zkontrolovat?'}</p><div class="row"><button class="big" id="yes">Odevzdat</button><button class="ghost" data-pop="close">Ještě ne</button></div>`)}
@@ -4317,11 +4318,11 @@ function vReview(){const t=T(),R=S.rv,i=R.list[R.pos],q=t.q[i],st=R.st,solved=R.
   return`${head(`<span class="pill">Oprava ${R.pos+1} / ${R.list.length}</span>`)}<main><div class="card" id="qc">
 <div class="qh"><span>Úloha ${esc(qn(q,i))}</span><span class="yours">Tvoje odpověď: ${esc(shown(q,S.ans[i]))}</span></div>
 ${qTools(q)}${qBody(q)}
-${st===0?`<div class="msg info">Tohle ještě nesedí. Nevadí! Ukážu ti, jak na to, a pak to spočítáš sám.</div>${basicsBox(q)}<div class="row"><button class="big" id="show">Ukaž mi, jak na to</button></div>`:
+${st===0?`<div class="msg info">Tohle ještě nesedí. Nevadí! Ukážu ti, jak na to, a pak to ${subjOf(t)==='c'?'zkusíš':'spočítáš'} sám.</div>${basicsBox(q)}<div class="row"><button class="big" id="show">Ukaž mi, jak na to</button></div>`:
 `<ol class="steps">${q.steps.slice(0,R.self?0:st).map((s,k)=>`<li><i>${k+1}</i><span>${fmt(s)}</span></li>`).join('')}</ol>
 ${st<q.steps.length?`<div class="row"><button class="big" id="next">Další krok</button></div>`:
 solved?`<div class="msg ok">Správně! ${esc(right(q))}. Výborně${hi()}, máš to.</div>${solBox(q)}<div class="row"><button class="big" id="nxt">${R.pos+1<R.list.length?'Další úloha':'Hotovo!'}</button></div>`:
-`<p style="font-weight:700;font-size:19px;margin:8px 0">${R.self?'Dobře, zkus to sám. Jaký je správný výsledek?':'Teď ty. Jaký je výsledek?'}</p>${answerBox(q,R.v,'a2')}
+`<p style="font-weight:700;font-size:19px;margin:8px 0">${R.self?'Dobře, zkus to sám. Jaká je správná odpověď?':subjOf(t)==='c'?'Teď ty. Jaká je odpověď?':'Teď ty. Jaký je výsledek?'}</p>${answerBox(q,R.v,'a2')}
 ${R.tries>=5?`<div class="msg info">Správně je <b>${esc(right(q))}</b>. Napiš to a zkus si zapamatovat postup.</div>`:R.tries>=3?`<div class="msg info">Nápověda: ${fmt(q.hint||q.steps[q.steps.length-1])}</div>`:R.tries?`<div class="msg bad">Ještě ne. Projdi si kroky nahoře a zkus to znovu.</div>`:''}
 <div class="row"><button class="big" id="ok2">Zkontrolovat</button></div>`}`}
 </div></main>`}
