@@ -54,6 +54,7 @@ main{max-width:860px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .paper{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgb(0 0 0/.05);margin-top:20px;margin-bottom:40px}
 .tests{display:grid;gap:14px;margin-top:20px}
 .test{position:relative}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-16px;background:inherit;z-index:1;padding:6px 0;margin-top:-6px}.over .card.helper{background-clip:padding-box}.px{min-height:40px;min-width:40px;padding:4px 10px;font-size:18px;line-height:1}
 .cchip{min-height:40px;padding:6px 14px;font-size:15px;margin-left:4px}
 .plan{margin:0 0 12px;padding:16px 18px}.plan.due{border-left:6px solid #d99a00}.plan.okp{border-left:6px solid var(--ok)}
 .ptop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.streak{display:flex;flex-direction:column;align-items:center;color:var(--soft);font-size:13px}.streak b{font-size:26px;color:var(--ink)}
@@ -4132,17 +4133,19 @@ const shown=(q,v)=>v==null||v===''?'nic':q.type==='choice'?optText(q,v):v+(q.uni
 const right=q=>q.type==='choice'?optText(q,q.a):q.type==='nums'?q.a.join('; '):q.type==='words'?q.a.map(x=>x[0]).join(', '):q.type==='text'?q.a[0]:q.type==='order'?q.a:q.type==='sent'?'věta o '+q.words+' slovech s tvarem „'+[].concat(q.must).join(' / ')+'“':[].concat(q.a)[0]+(q.unit?' '+q.unit:'');
 
 /* ---- předčítání ---- */
+let SP=false;
+function stopSpeak(){try{if(SP||speechSynthesis.speaking)speechSynthesis.cancel()}catch(e){}SP=false}
 function speak(lines){try{const s=speechSynthesis;s.cancel();
-  const txt=lines.join('. ').replace(/\*/g,'').replace(/ · /g,' krát ').replace(/ : /g,' děleno ').replace(/−/g,' mínus ').replace(/□/g,' rámeček ').replace(/cm²/g,'centimetrů čtverečních').replace(/m²/g,'metrů čtverečních');
+  const txt=lines.join('. ').replace(/\*/g,'').replace(/_/g,'').replace(/ \/ /g,'. ').replace(/✱+/g,' vynechané místo ').replace(/ · /g,' krát ').replace(/ : /g,' děleno ').replace(/−/g,' mínus ').replace(/□/g,' rámeček ').replace(/cm²/g,'centimetrů čtverečních').replace(/m²/g,'metrů čtverečních');
   const u=new SpeechSynthesisUtterance(txt);u.lang='cs-CZ';u.rate=.9;
-  const v=s.getVoices().find(v=>/^cs/i.test(v.lang));if(v)u.voice=v;s.speak(u)}catch(e){}}
+  const v=s.getVoices().find(v=>/^cs/i.test(v.lang));if(v)u.voice=v;u.onend=u.onerror=()=>{if(SP){SP=false;render()}};SP=true;s.speak(u)}catch(e){SP=false}}
 const canSpeak='speechSynthesis' in window;
 
 /* ---- části obrazovek ---- */
 function head(extra='',nav){return`<header><h1>Trénink<span class="lg"> na přijímačky</span></h1>${nav?`<nav class="nav">${[['tests','Testy'],['stats','Pokrok']].map(([k,n])=>`<button data-tab="${k}" ${(S.tab||'tests')===k?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`:''}${extra}${nav?cloudChip():''}</header>`}
 function qBody(q){return`${q.ctx?`<div class="ctx">${q.ctx.map(l=>`<div>${fmt(l)}</div>`).join('')}${q.img&&IMG[q.img]?`<img class="fig" src="${IMG[q.img]}" alt="Obrázek k úloze">`:''}</div>`:q.img&&IMG[q.img]?`<img class="fig" src="${IMG[q.img]}" alt="Obrázek k úloze">`:''}
 <div class="qtext">${q.t.map(l=>`<div>${fmt(l)}</div>`).join('')}</div>`}
-function qTools(q){return`<div class="tools">${canSpeak?`<button class="ghost small" data-say>${SPK}Přečti mi to</button>`:''}${isWord(q)?`<button class="ghost small" id="readm">Pomoc se zadáním</button>`:''}${q.topic?`<button class="ghost small" id="bas">Připomeň mi základy</button>`:''}</div>`}
+function qTools(q){return`<div class="tools">${canSpeak?`<button class="ghost small" data-say>${SP?'⏹ Zastavit čtení':SPK+'Přečti mi to'}</button>`:''}${isWord(q)?`<button class="ghost small" id="readm">Pomoc se zadáním</button>`:''}${q.topic?`<button class="ghost small" id="bas">Připomeň mi základy</button>`:''}</div>`}
 function answerBox(q,v,id){
   if(q.type==='choice')return`<div class="choices">${q.o.map((o,i)=>{const k=keys(q)[i];return`<button class="ch ${v===k?'sel':''}" data-ch="${k}"><i>${k}</i>${esc(o)}</button>`}).join('')}</div>`;
   const ph=q.type==='time'?'např. 9:30':q.type==='nums'?'např. 10; 20':q.type==='words'?'slova oddělená čárkou':q.type==='order'?'např. ABCDEF':q.type==='sent'?'napiš celou větu':q.type==='text'?'napiš slovo':'výsledek';
@@ -4156,13 +4159,13 @@ function vPop(){if(!pop)return'';
   if(pop.k==='warm'){const t=TESTS.find(x=>x.id===pop.id),w=TESTS.find(x=>x.id===pop.w);return`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Pomocník</div><h3>Chceš se nejdřív rozehřát${hi()}?</h3><p>Než začneš <b>${esc(t.title)}</b>, můžeš si dát krátké cvičení: ${w.q.length} lehčích úloh na ${w.min} minut.</p><div class="row"><button class="big" data-run="${w.id}">Ano, krátké cvičení</button><button class="ghost" data-run="${t.id}">Rovnou test</button></div></div></div>`}
 if(pop.k==='acct'){const u=CL.u;return`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Účet</div>${u?`<h3 style="margin-top:4px">Přihlášen jako</h3><p style="margin:0;font-weight:700;word-break:break-all">${esc(u.email||u.displayName||'')}</p><p class="note" style="margin-top:8px">${CL.st==='sync'?'Synchronizuji…':CL.st==='err'?`Synchronizace selhala (${esc(CL.msg||'')}).`:'Výsledky jsou uložené a stejné na všech zařízeních ✓'}</p><div class="row"><button class="big" id="switch">Přepnout účet</button><button class="ghost" id="logout">Odhlásit</button><button class="ghost" data-pop="close">Zavřít</button></div>`:`<h3>Nepřihlášen</h3><div class="row"><button class="big" id="login">Přihlásit přes Google</button><button class="ghost" data-pop="close">Zavřít</button></div>`}</div></div>`}
   const t=T(),q=t.q[pop.i??S.cur];
-  const box=(inner)=>`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="who">Pomocník</div>${inner}</div></div>`;
+  const box=(inner)=>`<div class="over"><div class="card helper" role="dialog" aria-modal="true"><div class="phead"><div class="who">Pomocník</div><button class="ghost px" data-pop="close" aria-label="Zavřít">✕</button></div>${inner}</div></div>`,cz=subjOf(t)==='c';
   if(pop.k==='start'){const tips=[...TIPS[subjOf(t)]||TIPS.m].sort(()=>Math.random()-.5).slice(0,3);
     return box(`<h3>Ahoj${hi()}! Než začneš:</h3><ul>${tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${S.timed?`<p>Na test máš <b>${S.mins[t.id]||t.min} minut</b>. Čas běží vpravo nahoře.</p>`:''}<div class="row"><button class="big" data-pop="close">Jdu na to</button></div>`)}
   if(pop.k==='ask')return'';
   if(pop.k==='read'){const lines=[...(q.ctx||[]),...q.t],n=pop.line;
-    if(n<lines.length)return box(`<h3>Čteme po větách</h3><p style="margin-top:0">Přečti si zvýrazněnou větu. Co z ní víš? Zapiš si to.</p><div class="read">${lines.map((l,j)=>`<div class="${j===n?'now':j<n?'past':''}">${fmt(l)}</div>`).join('')}</div><div class="row">${n>0?`<button class="ghost" data-pop="prev">Zpět</button>`:''}<button class="big" data-pop="next">Další věta</button></div>`);
-    return box(`<h3>Teď si to zapiš zkráceně</h3><p style="margin-top:0">${subjOf(t)==='c'?'Na papír stačí pár slov. Třeba takhle:':'Na papír stačí pár slov a čísla. Třeba takhle:'}</p><div class="notes">${(q.notes||autoNotes(q)).map(l=>`<div>${esc(l)}</div>`).join('')}${q.ask?`<div><b>? ${esc(q.ask)}</b></div>`:''}</div><p>Pak přemýšlej: co spočítám jako první?</p><div class="row"><button class="big" data-pop="close">Rozumím, jdu počítat</button><button class="ghost" data-pop="again">Přečíst znovu</button></div>`)}
+    if(n<lines.length)return box(`<h3>Čteme po větách</h3><p style="margin-top:0">Přečti si zvýrazněnou větu. Co z ní víš? Zapiš si to.</p><div class="read">${lines.map((l,j)=>`<div class="${j===n?'now':j<n?'past':''}">${fmt(l)}</div>`).join('')}</div><div class="row">${n>0?`<button class="ghost" data-pop="prev">Zpět</button>`:''}<button class="big" data-pop="next">Další věta</button><button class="ghost" data-pop="close">Zavřít</button></div>`);
+    return box(`<h3>Teď si to zapiš zkráceně</h3><p style="margin-top:0">${subjOf(t)==='c'?'Na papír stačí pár slov. Třeba takhle:':'Na papír stačí pár slov a čísla. Třeba takhle:'}</p><div class="notes">${(q.notes||autoNotes(q)).map(l=>`<div>${esc(l)}</div>`).join('')}${q.ask?`<div><b>? ${esc(q.ask)}</b></div>`:''}</div><p>${cz?'Pak přemýšlej: na co se úloha ptá a kde v textu to najdu?':'Pak přemýšlej: co spočítám jako první?'}</p><div class="row"><button class="big" data-pop="close">${cz?'Rozumím, jdu na to':'Rozumím, jdu počítat'}</button><button class="ghost" data-pop="again">Přečíst znovu</button></div>`)}
   if(pop.k==='bas')return box(`<h3>Připomeň si</h3>${basicsBox(q)}<div class="row"><button class="big" data-pop="close">Díky</button></div>`);
   if(pop.k==='finish'){const miss=t.q.filter((_,i)=>S.ans[i]==null||S.ans[i]==='').length;
     return box(`<h3>${miss?'Opravdu odevzdat?':'Máš vyplněno všechno!'}</h3><p>${miss?`Ještě ti chybí ${miss} ${miss===1?'úloha':miss<5?'úlohy':'úloh'}. Ty se počítají jako chyba.`:'Chceš test odevzdat, nebo si ještě něco zkontrolovat?'}</p><div class="row"><button class="big" id="yes">Odevzdat</button><button class="ghost" data-pop="close">Ještě ne</button></div>`)}
@@ -4299,7 +4302,7 @@ function vTest(){const t=T(),q=t.q[S.cur],v=S.ans[S.cur];
   return`${head(S.timed?`<span class="pill" id="clock"></span>`:'')}<main>
 <div class="dots" aria-label="Úlohy">${t.q.map((x,i)=>`<button class="dot ${S.ans[i]!=null&&S.ans[i]!==''?'done':''} ${i===S.cur?'cur':''}" data-jump="${i}" aria-label="Úloha ${esc(qn(x,i))}">${esc(qn(x,i))}</button>`).join('')}</div>
 <div class="card" id="qc"><div class="qh"><span>Úloha ${esc(qn(q,S.cur))}</span><span>${q.grp?`část úlohy ${esc(q.grp)}`:`${q.p||1} b.`}</span></div>
-${qTools(q)}${qBody(q)}${pop&&pop.k==='ask'?`<div class="card helper" style="margin-bottom:16px;padding:14px 16px"><div class="who">Pomocník</div><b style="font-size:19px">Přečti si zadání. Rozumíš mu${hi()}?</b><div class="row" style="margin-top:10px"><button class="big small" data-pop="close">Ano, jdu počítat</button><button class="ghost small" data-pop="read">Ne úplně, pomoz mi</button></div></div>`:''}${answerBox(q,v,'a1')}
+${qTools(q)}${qBody(q)}${pop&&pop.k==='ask'?`<div class="card helper" style="margin-bottom:16px;padding:14px 16px"><div class="who">Pomocník</div><b style="font-size:19px">Přečti si zadání. Rozumíš mu${hi()}?</b><div class="row" style="margin-top:10px"><button class="big small" data-pop="close">${subjOf(T())==='c'?'Ano, jdu na to':'Ano, jdu počítat'}</button><button class="ghost small" data-pop="read">Ne úplně, pomoz mi</button></div></div>`:''}${answerBox(q,v,'a1')}
 <div class="row"><button class="big" id="ok">Potvrdit</button><button class="ghost" id="skip">Přeskočit</button><span class="sp"></span><button class="ghost" id="fin">Odevzdat test</button></div></div>
 </main>`}
 
@@ -4315,22 +4318,22 @@ ${S.timeout?'<div class="msg info">Čas vypršel. Co jsi nestihl, počítá se j
 <div class="row">${wrong?`<button class="big" id="rv">Opravit chyby (${wrong})</button>`:`<button class="big" id="solv">Prohlédnout řešení</button>`}<button class="ghost" id="home">Domů</button>${S.next&&S.next!==t.id?`<button class="big" data-run="${S.next}">Teď ostrý test →</button>`:''}</div></div></main>`}
 
 function vReview(){const t=T(),R=S.rv,i=R.list[R.pos],q=t.q[i],st=R.st,solved=R.done[i];
-  return`${head(`<span class="pill">Oprava ${R.pos+1} / ${R.list.length}</span>`)}<main><div class="card" id="qc">
+  return`${head(`<span class="pill">Oprava ${R.pos+1} / ${R.list.length}</span><button class="ghost cchip" id="endrv">Ukončit</button>`)}<main><div class="card" id="qc">
 <div class="qh"><span>Úloha ${esc(qn(q,i))}</span><span class="yours">Tvoje odpověď: ${esc(shown(q,S.ans[i]))}</span></div>
 ${qTools(q)}${qBody(q)}
-${st===0?`<div class="msg info">Tohle ještě nesedí. Nevadí! Ukážu ti, jak na to, a pak to ${subjOf(t)==='c'?'zkusíš':'spočítáš'} sám.</div>${basicsBox(q)}<div class="row"><button class="big" id="show">Ukaž mi, jak na to</button></div>`:
+${st===0?`<div class="msg info">Tohle ještě nesedí. Nevadí! Ukážu ti, jak na to, a pak to ${subjOf(t)==='c'?'zkusíš':'spočítáš'} sám.</div>${basicsBox(q)}<div class="row"><button class="big" id="show">Ukaž mi, jak na to</button><button class="ghost" id="self">Zkusím to sám</button><button class="ghost" id="skiprv">Přeskočit</button></div>`:
 `<ol class="steps">${q.steps.slice(0,R.self?0:st).map((s,k)=>`<li><i>${k+1}</i><span>${fmt(s)}</span></li>`).join('')}</ol>
-${st<q.steps.length?`<div class="row"><button class="big" id="next">Další krok</button></div>`:
+${st<q.steps.length?`<div class="row"><button class="big" id="next">Další krok</button><button class="ghost" id="self">Už vím, zkusím to</button></div>`:
 solved?`<div class="msg ok">Správně! ${esc(right(q))}. Výborně${hi()}, máš to.</div>${solBox(q)}<div class="row"><button class="big" id="nxt">${R.pos+1<R.list.length?'Další úloha':'Hotovo!'}</button></div>`:
 `<p style="font-weight:700;font-size:19px;margin:8px 0">${R.self?'Dobře, zkus to sám. Jaká je správná odpověď?':subjOf(t)==='c'?'Teď ty. Jaká je odpověď?':'Teď ty. Jaký je výsledek?'}</p>${answerBox(q,R.v,'a2')}
 ${R.tries>=5?`<div class="msg info">Správně je <b>${esc(right(q))}</b>. Napiš to a zkus si zapamatovat postup.</div>`:R.tries>=3?`<div class="msg info">Nápověda: ${fmt(q.hint||q.steps[q.steps.length-1])}</div>`:R.tries?`<div class="msg bad">Ještě ne. Projdi si kroky nahoře a zkus to znovu.</div>`:''}
-<div class="row"><button class="big" id="ok2">Zkontrolovat</button></div>`}`}
+<div class="row"><button class="big" id="ok2">Zkontrolovat</button><button class="ghost" id="skiprv">Přeskočit</button></div>`}`}
 </div></main>`}
-const solBox=q=>`<div class="sol"><h4>Celý výpočet</h4><ol class="steps">${q.sol.map((s,k)=>`<li class="${k===q.sol.length-1?'res':''}"><i>${k+1}</i><span>${fmt(s)}</span></li>`).join('')}</ol></div>`;
+const solBox=q=>`<div class="sol"><h4>${subjOf(T())==='c'?'Celé řešení':'Celý výpočet'}</h4><ol class="steps">${q.sol.map((s,k)=>`<li class="${k===q.sol.length-1?'res':''}"><i>${k+1}</i><span>${fmt(s)}</span></li>`).join('')}</ol></div>`;
 
 function vDone(){const t=T(),r=S.res,fixed=S.rv?S.rv.list.length:0;
   return`${head()}<section class="hero"><div class="in"><h2>Všechno opraveno${hi()}!</h2><p>Napoprvé jsi měl ${r.ok.filter(x=>x).length} z ${r.ok.length} úloh správně${fixed?` a dalších ${fixed} jsi opravil sám`:''}. Takhle se to učí.</p></div></section>
-<main><h3 class="sec">Celé výpočty</h3><p style="margin:0 0 14px;color:var(--soft)">Projdi si, jak se úlohy počítají. Ty, cos měl napoprvé špatně, jsou nahoře.</p>
+<main><h3 class="sec">${subjOf(t)==='c'?'Celá řešení':'Celé výpočty'}</h3><p style="margin:0 0 14px;color:var(--soft)">${subjOf(t)==='c'?'Projdi si, jak se úlohy řeší.':'Projdi si, jak se úlohy počítají.'} Ty, cos měl napoprvé špatně, jsou nahoře.</p>
 ${t.q.map((q,i)=>({q,i})).sort((a,b)=>r.ok[a.i]-r.ok[b.i]||a.i-b.i).map(({q,i})=>`<div class="card" style="margin-bottom:14px"><div class="qh"><span>Úloha ${esc(qn(q,i))}</span><span style="color:${r.ok[i]?'var(--ok)':'var(--bad)'}">${r.ok[i]?'napoprvé dobře':'opraveno'}</span></div>
 <div style="font-size:18px">${q.t.map(fmt).join(' ')}</div>${solBox(q)}</div>`).join('')}
 <div class="row">${S.next&&S.next!==t.id?`<button class="big" data-run="${S.next}">Teď ostrý test →</button>`:''}<button class="ghost" data-go="${t.id}">Zkusit znovu</button><button class="ghost" id="home">Domů</button></div></main>`}
@@ -4344,17 +4347,17 @@ function render(){const V={start:vStart,test:vTest,result:vResult,review:vReview
 /* ---- logika testu ---- */
 function qtick(){if(S.scr!=='test')return;const n=Date.now();S.qt=S.qt||{};S.qt[S.cur]=(S.qt[S.cur]||0)+Math.max(0,n-(S.qs||n))/1000;S.qs=n}
 const qExp=t=>t.min*60/t.q.length;
-function startTest(id){const t=TESTS.find(x=>x.id===id);const mn=$('#mn-'+id);
+function startTest(id){stopSpeak();const t=TESTS.find(x=>x.id===id);const mn=$('#mn-'+id);
   const m=t.min;S.mins[id]=m;
   Object.assign(S,{scr:'test',tid:id,ans:{},cur:0,qt:{},qs:Date.now(),start:Date.now(),endAt:S.timed?Date.now()+m*60000:0,used:0,timeout:false,res:null,rv:null,asked:{},said:{}});
   toast='';pop=S.guide?{k:'start'}:null;render()}
 function grab(){const i=$('#a1');if(i)S.ans[S.cur]=i.value.trim()}
-function go(n){const t=T();qtick();S.cur=Math.min(Math.max(n,0),t.q.length-1);
+function go(n){const t=T();qtick();stopSpeak();S.cur=Math.min(Math.max(n,0),t.q.length-1);
   const q=t.q[S.cur],ck=ctxKey(q,S.cur);
   if(S.guide&&!pop&&isWord(q)&&!S.asked[ck]&&(S.ans[S.cur]==null||S.ans[S.cur]==='')){S.asked[ck]=1;pop={k:'ask',i:S.cur}}
   render()}
 function nextOpen(){const t=T();for(let k=1;k<=t.q.length;k++){const j=(S.cur+k)%t.q.length;if(S.ans[j]==null||S.ans[j]==='')return j}return-1}
-function finish(timeout){const t=T();grab();qtick();S.used=(Date.now()-S.start)/1000;S.timeout=!!timeout;pop=null;toast='';
+function finish(timeout){const t=T();grab();qtick();stopSpeak();S.used=(Date.now()-S.start)/1000;S.timeout=!!timeout;pop=null;toast='';
   const ok=t.q.map((q,i)=>check(q,S.ans[i]));const p=points(t,ok,S.ans);
   S.res={ok,p,m:maxP(t)};S.scr='result';
   try{const h=hist();const d=new Date();S.hid=Date.now();
@@ -4376,13 +4379,13 @@ function shake(){const c=$('#qc');if(c){c.classList.remove('shake');void c.offse
 function encourage(){const t=T(),done=t.q.filter((_,i)=>S.ans[i]!=null&&S.ans[i]!=='').length;
   if(done===Math.ceil(t.q.length/2))say('half',`Máš za sebou polovinu${hi()}. Jen tak dál!`)}
 
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T();
+document.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('over')&&pop){pop=null;return render()}const b=e.target.closest('button');if(!b)return;const t=T();
   if(b.dataset.run){const nx=pop&&pop.k==='warm'&&b.dataset.run===pop.w?pop.id:'';pop=null;startTest(b.dataset.run);S.next=nx;return}
   if(b.dataset.go){const g=TESTS.find(x=>x.id===b.dataset.go),w=TESTS.find(x=>x.demo&&subjOf(x)===subjOf(g));
     if(S.scr==='start'&&!g.demo&&!g.weak&&w){pop={k:'warm',id:g.id,w:w.id};return render()}return startTest(b.dataset.go)}
   if(b.dataset.subj){S.subj=b.dataset.subj;return render()}
   if(b.dataset.tab){S.tab=b.dataset.tab;S.scr='start';scrollTo(0,0);return render()}
-  if(b.dataset.say!=null){const q=S.scr==='review'?t.q[S.rv.list[S.rv.pos]]:t.q[S.cur];return speak([...(q.ctx||[]),...q.t])}
+  if(b.dataset.say!=null){if(SP){stopSpeak();return render()}const q=S.scr==='review'?t.q[S.rv.list[S.rv.pos]]:t.q[S.cur];speak([...(q.ctx||[]),...q.t]);return render()}
   if(b.dataset.pop){const a=b.dataset.pop;
     if(a==='close'){pop=null}else if(a==='toast'){toast=''}
     else if(a==='read'||a==='again'){pop={k:'read',i:pop?.i??curQ(),line:0}}
@@ -4404,7 +4407,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   case'skip':{grab();const n=nextOpen();return go(n<0||n===S.cur?(S.cur+1)%t.q.length:n)}
   case'fin':grab();pop={k:'finish'};return render();
   case'yes':return finish(false);
-  case'home':S.scr='start';S.tab='tests';S.subj=subjOf(t);return render();
+  case'home':stopSpeak();S.scr='start';S.tab='tests';S.subj=subjOf(t);return render();
   case'hub':S.tab='tests';return render();
   case'rv':S.rv={t0:Date.now(),tt:0,care:[],help:[],self:0,list:S.res.ok.map((o,i)=>o?-1:i).filter(i=>i>=0),pos:0,st:0,tries:0,v:'',done:{}};S.scr='review';return render();
   case'solv':S.rv=null;S.scr='done';return render();
@@ -4415,11 +4418,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     const R=S.rv,ix=R.list[R.pos];
     if(check(q,R.v)){R.done[ix]=1;(R.self&&!R.tries?R.care:R.help).push(qn(q,ix));updHist({care:R.care,help:R.help});return render()}
     R.tries++;R.tt++;R.v='';if(R.self){R.self=0;R.st=1;R.tries=0;toast='Nevadí. Projdeme to spolu krok za krokem.'}render();return shake()}
-  case'nxt':{const R=S.rv;if(R.pos+1<R.list.length)Object.assign(R,{pos:R.pos+1,st:0,tries:0,v:'',self:0});else{S.scr='done';updHist({fix:1,rvt:R.tt,rvs:Math.round((Date.now()-R.t0)/1000)})}return render()}
+  case'endrv':stopSpeak();S.scr='done';updHist({rvt:S.rv.tt,rvs:Math.round((Date.now()-S.rv.t0)/1000)});return render();
+  case'skiprv':case'nxt':{stopSpeak();const R=S.rv;if(R.pos+1<R.list.length)Object.assign(R,{pos:R.pos+1,st:0,tries:0,v:'',self:0});else{S.scr='done';updHist({fix:1,rvt:R.tt,rvs:Math.round((Date.now()-R.t0)/1000)})}return render()}
   case'exp':{const blob=new Blob([localStorage.getItem(LH)||'[]'],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trenink-vysledky.json';document.body.append(a);a.click();a.remove();return}
   }});
 const curQ=()=>S.scr==='review'?S.rv.list[S.rv.pos]:S.cur;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop&&pop.k!=='start'){pop=null;return render()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(pop||SP)){pop=null;stopSpeak();return render()}
   if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
   if(e.target.id==='a1')$('#ok')?.click();if(e.target.id==='a2')$('#ok2')?.click()});
 document.addEventListener('change',e=>{const el=e.target;
