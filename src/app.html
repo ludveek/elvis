@@ -54,6 +54,7 @@ main{max-width:860px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .paper{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 3px rgb(0 0 0/.05);margin-top:20px;margin-bottom:40px}
 .tests{display:grid;gap:14px;margin-top:20px}
 .test{position:relative}
+.cchip{min-height:40px;padding:6px 14px;font-size:15px;margin-left:4px}
 .plan{margin:0 0 12px;padding:16px 18px}.plan.due{border-left:6px solid #d99a00}.plan.okp{border-left:6px solid var(--ok)}
 .ptop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.streak{display:flex;flex-direction:column;align-items:center;color:var(--soft);font-size:13px}.streak b{font-size:26px;color:var(--ink)}
 .week{display:flex;gap:6px;margin-top:10px}.week div{flex:1;max-width:56px;text-align:center;border-radius:8px;padding:4px 0;background:var(--page);font-weight:800}.week small{display:block;font-size:12px;color:var(--soft);font-weight:600}
@@ -170,6 +171,7 @@ const IMG=/*IMG*/{};
 const TESTS=[];
 /*TESTS*/
 </script>
+<script>/*FB*/</script>
 <script>
 {
 /* ===== Základy, které pomocník připomíná ===== */
@@ -260,7 +262,7 @@ function speak(lines){try{const s=speechSynthesis;s.cancel();
 const canSpeak='speechSynthesis' in window;
 
 /* ---- části obrazovek ---- */
-function head(extra='',nav){return`<header><h1>Trénink na přijímačky</h1>${nav?`<nav class="nav">${[['tests','Testy'],['stats','Pokrok']].map(([k,n])=>`<button data-tab="${k}" ${(S.tab||'tests')===k?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`:''}${extra}</header>`}
+function head(extra='',nav){return`<header><h1>Trénink na přijímačky</h1>${nav?`<nav class="nav">${[['tests','Testy'],['stats','Pokrok']].map(([k,n])=>`<button data-tab="${k}" ${(S.tab||'tests')===k?'aria-current="page"':''}>${n}</button>`).join('')}</nav>`:''}${extra}${nav?cloudChip():''}</header>`}
 function qBody(q){return`${q.ctx?`<div class="ctx">${q.ctx.map(l=>`<div>${fmt(l)}</div>`).join('')}${q.img&&IMG[q.img]?`<img class="fig" src="${IMG[q.img]}" alt="Obrázek k úloze">`:''}</div>`:q.img&&IMG[q.img]?`<img class="fig" src="${IMG[q.img]}" alt="Obrázek k úloze">`:''}
 <div class="qtext">${q.t.map(l=>`<div>${fmt(l)}</div>`).join('')}</div>`}
 function qTools(q){return`<div class="tools">${canSpeak?`<button class="ghost small" data-say>${SPK}Přečti mi to</button>`:''}${isWord(q)?`<button class="ghost small" id="readm">Pomoc se zadáním</button>`:''}${q.topic?`<button class="ghost small" id="bas">Připomeň mi základy</button>`:''}</div>`}
@@ -308,7 +310,7 @@ function attBox(a){const last=a.slice(-14),cl=x=>x>=70?'g':x>=50?'o':'r';
 <div class="pop"><h4>Všechny pokusy (${a.length})</h4><table><thead><tr><th>Kdy</th><th>Body</th><th>Čas</th><th>Chyby</th><th>Oprava</th></tr></thead><tbody>${a.slice().reverse().map(r=>`<tr><td>${esc(r.d)}</td><td><b style="color:var(--${PC(r)>=70?'ok':PC(r)>=50?'soft':'bad'})">${PC(r)} %</b> (${r.p}/${r.m})</td><td>${mmss(r.sec||0)}${r.to?' ⏰':''}</td><td>${(r.bad||[]).length}${r.miss?` (${r.miss} prázdné)`:''}</td><td>${r.fix?'✓':r.bad&&r.bad.length?'—':'✓'}</td></tr>`).join('')}</tbody></table></div></div>`}
 function vStart(){if(!SUBJ[S.subj])S.subj='m';const sb=S.subj,h=hist();
   if(S.tab==='stats'){const body=vWeek()+progAll(sb)+vTopics(sb)+vSlow(sb)+vTests(sb);
-    return`${head('',1)}<main><h2 style="font-size:clamp(26px,4.5vw,34px);margin:6px 0 10px">Pokrok a statistiky</h2>${seg()}${body||`<div class="card empty"><b>Zatím tu nic není.</b><br>Až dokončíš první test z předmětu ${SUBJ[sb][0].toLowerCase()}, uvidíš tady grafy a rozbor.</div>`}</main>`}
+    return`${head('',1)}<main><h2 style="font-size:clamp(26px,4.5vw,34px);margin:6px 0 10px">Pokrok a statistiky</h2>${seg()}${(body||`<div class="card empty"><b>Zatím tu nic není.</b><br>Až dokončíš první test z předmětu ${SUBJ[sb][0].toLowerCase()}, uvidíš tady grafy a rozbor.</div>`)+vAcct()}</main>`}
   const list=TESTS.filter(t=>subjOf(t)===sb).sort((x,y)=>y.title.localeCompare(x.title,'cs')),pc=r=>Math.round(r.p/r.m*100);
   return`${head('',1)}<section class="hero"><div class="in"><h2>Ahoj${hi()}! Co budeme trénovat?</h2><p>Úlohy přijdou jedna po druhé. Na konci uvidíš, jak ti to šlo, a chyby si opravíš.</p></div></section>
 <main style="padding-top:14px">${vPlan()}${seg()}${sumLine(sb)}${vRec(sb,list)}
@@ -316,6 +318,27 @@ ${Object.entries(KIND).filter(([kd])=>kd==='p').map(([kd,kn])=>{const L=list.fil
 <div>${l?`<span class="badge ${pc(l)>=70?'g':pc(l)<50?'r':''}">naposledy ${pc(l)} %</span> <span class="meta" style="font-size:14px">${a.length}× hotovo${a.length>1?` · nejlépe ${Math.max(...a.map(pc))} %`:''}</span>`:'<span class="badge">ještě nezkoušeno</span>'}</div>${l?attBox(a):''}
 <div class="row"><button class="big" data-go="${t.id}">${l?'Zkusit znovu':'Začít test'}</button></div></div>`}).join('')}</div>`:''}).join('')}</main>`}
 const vHub=vStart;
+const FBC={apiKey:"AIzaSyDyXfjSHvU7o4RC7vqGkeQ4GL98oVNQuSs",authDomain:"elvis-74151.firebaseapp.com",projectId:"elvis-74151",storageBucket:"elvis-74151.firebasestorage.app",messagingSenderId:"621519258442",appId:"1:621519258442:web:1536005d400ddd88dcb7b3"};
+const CL={u:null,st:'',sent:{},ready:false};
+const cloudOK=()=>!!window.FB&&location.protocol==='https:'&&/(^|\.)github\.io$/.test(location.hostname);
+function cloudInit(){if(!cloudOK())return;try{const F=FB,app=F.initializeApp(FBC);CL.auth=F.getAuth(app);CL.db=F.getFirestore(app);
+  F.onAuthStateChanged(CL.auth,u=>{CL.u=u;CL.ready=true;CL.sent={};if(u)cloudSync();else{CL.st='';render()}})}catch(e){CL.st='err'}}
+const hcol=()=>FB.collection(CL.db,'users',CL.u.uid,'hist');
+async function cloudSync(){const F=FB;CL.st='sync';render();
+  try{const snap=await F.getDocs(hcol()),m=new Map(hist().map(r=>[r.id,r]));
+    snap.forEach(d=>{try{const x=d.data(),r=JSON.parse(x.j);if(!r||!r.id)return;CL.sent[r.id]=x.j;const l=m.get(r.id);m.set(r.id,l?Object.assign({},r,l):r)}catch(e){}});
+    const h=[...m.values()].sort((a,b)=>a.id-b.id).slice(-500);localStorage.setItem(LH,JSON.stringify(h));
+    await cloudPush(true);CL.st='ok'}catch(e){CL.st='err';CL.msg=e.code||String(e)}render()}
+async function cloudPush(inner){if(!CL.u)return;const F=FB;try{const todo=hist().filter(r=>CL.sent[r.id]!==JSON.stringify(r));
+  for(let i=0;i<todo.length;i+=400){const b=F.writeBatch(CL.db);todo.slice(i,i+400).forEach(r=>b.set(F.doc(hcol(),String(r.id)),{id:r.id,j:JSON.stringify(r)}));await b.commit();todo.slice(i,i+400).forEach(r=>CL.sent[r.id]=JSON.stringify(r))}
+  if(!inner&&CL.st!=='ok'){CL.st='ok';render()}}catch(e){CL.st='err';CL.msg=e.code||String(e);if(!inner)render();else throw e}}
+function login(){CL.st='sync';render();FB.signInWithPopup(CL.auth,new FB.GoogleAuthProvider()).catch(e=>{CL.st=e.code==='auth/popup-closed-by-user'?'':'err';CL.msg=e.code;render()})}
+function cloudChip(){if(!cloudOK()||!CL.ready)return'';return CL.u?`<button class="ghost cchip" data-tab="stats" title="${esc(CL.u.email||'')}">${CL.st==='sync'?'☁ …':CL.st==='err'?'☁ !':'☁ ✓'}</button>`:`<button class="ghost cchip" id="login">Přihlásit</button>`}
+function vAcct(){if(!cloudOK())return`<h3 class="sec">Účet</h3><div class="card"><p style="margin:0">Výsledky jsou uložené jen v tomto zařízení. Přihlášení a synchronizace mezi zařízeními fungují na adrese <b>ludveek.github.io/elvis</b>.</p></div>`;
+  if(!CL.ready)return'';
+  return`<h3 class="sec">Účet</h3><div class="card">${CL.u?`<p style="margin:0">Výsledky se ukládají k účtu <b>${esc(CL.u.email||CL.u.displayName||'')}</b> a jsou stejné na všech zařízeních. ${CL.st==='sync'?'Synchronizuji…':CL.st==='err'?`<b style="color:var(--bad)">Synchronizace selhala (${esc(CL.msg||'')}).</b>`:'Vše uloženo ✓'}</p><div class="row"><button class="ghost" id="resync">Synchronizovat</button><button class="ghost" id="logout">Odhlásit</button></div>`
+  :`<p style="margin:0">Přihlas se Googlem a výsledky budeš mít stejné na telefonu, tabletu i počítači. Co je uložené v tomhle zařízení, se při přihlášení přidá k účtu.${CL.st==='err'?` <b style="color:var(--bad)">Přihlášení se nepovedlo (${esc(CL.msg||'')}).</b>`:''}</p><div class="row"><button class="big" id="login">Přihlásit přes Google</button></div>`}</div>`}
+
 const DAY=864e5,dkey=ts=>{const d=new Date(ts);d.setHours(0,0,0,0);return d.getTime()};
 const fullH=()=>hist().filter(r=>{const t=TESTS.find(t=>t.id===r.t);return t&&kindOf(t)==='p'});
 const DN=['Ne','Po','Út','St','Čt','Pá','So'];
@@ -453,9 +476,9 @@ function finish(timeout){const t=T();grab();qtick();S.used=(Date.now()-S.start)/
   try{const h=hist();const d=new Date();S.hid=Date.now();
     h.push({id:S.hid,d:d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),p,m:S.res.m,t:t.id,n:ok.length,ok:ok.filter(x=>x).length,sec:Math.round(S.used),lim:S.timed?S.mins[t.id]||t.min:0,to:S.timeout,miss:t.q.filter((_,i)=>S.ans[i]==null||S.ans[i]==='').length,bad:t.q.map((q,i)=>ok[i]?0:qn(q,i)).filter(x=>x),
       it:t.q.map((q,i)=>[qn(q,i),(q.topic||[]).join(','),ok[i]?1:0,S.ans[i]==null||S.ans[i]===''?1:0,Math.round((S.qt||{})[i]||0)]),exp:Math.round(qExp(t))});
-    localStorage.setItem(LH,JSON.stringify(h.slice(-500)))}catch(e){}
+    localStorage.setItem(LH,JSON.stringify(h.slice(-500)));cloudPush()}catch(e){}
   render()}
-function updHist(o){try{const h=hist(),r=h.find(x=>x.id===S.hid);if(r){Object.assign(r,o);localStorage.setItem(LH,JSON.stringify(h))}}catch(e){}}
+function updHist(o){try{const h=hist(),r=h.find(x=>x.id===S.hid);if(r){Object.assign(r,o);localStorage.setItem(LH,JSON.stringify(h));cloudPush()}}catch(e){}}
 function tick(){const c=$('#clock');if(!c||S.scr!=='test')return;const left=(S.endAt-Date.now())/1000;
   c.textContent=mmss(left);c.classList.toggle('warn',left<60);
   const tot=(S.endAt-S.start)/1000;
@@ -485,6 +508,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.ch){if(S.scr==='test')S.ans[S.cur]=b.dataset.ch;else S.rv.v=b.dataset.ch;return render()}
   switch(b.id){
   case'weak':{const w=weakPick(S.subj);if(!w)return;S.weak=w;mkWeak(w);return startTest('slabiny')}
+  case'login':return login();
+  case'logout':FB.signOut(CL.auth);return;
+  case'resync':return cloudSync();
   case'readm':pop={k:'read',i:curQ(),line:0};return render();
   case'bas':pop={k:'bas',i:curQ()};return render();
   case'ok':{grab();const v=S.ans[S.cur];if(v==null||v===''){shake();return}
@@ -513,7 +539,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop&&pop.k!=='start
 document.addEventListener('change',e=>{const el=e.target;
   if(el.id==='tmd'){S.timed=el.checked;save()}if(el.id==='gd'){S.guide=el.checked;save()}
   if(el.dataset.min){const t=TESTS.find(x=>x.id===el.dataset.min),v=Math.round(+el.value);if(v>=1&&v<=120)S.mins[el.dataset.min]=v;else{delete S.mins[el.dataset.min];el.value=t.min}save()}
-  if(el.id==='imp'&&el.files[0]){el.files[0].text().then(tx=>{try{const a=JSON.parse(tx);if(!Array.isArray(a))throw 0;const h=hist(),ids=new Set(h.map(r=>r.id));a.forEach(r=>{if(r&&r.id&&!ids.has(r.id))h.push(r)});h.sort((x,y)=>x.id-y.id);localStorage.setItem(LH,JSON.stringify(h));render()}catch(x){}})}});
+  if(el.id==='imp'&&el.files[0]){el.files[0].text().then(tx=>{try{const a=JSON.parse(tx);if(!Array.isArray(a))throw 0;const h=hist(),ids=new Set(h.map(r=>r.id));a.forEach(r=>{if(r&&r.id&&!ids.has(r.id))h.push(r)});h.sort((x,y)=>x.id-y.id);localStorage.setItem(LH,JSON.stringify(h));cloudPush();render()}catch(x){}})}});
 document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='a1'){S.ans[S.cur]=e.target.value.trim();save()}if(id==='a2'){S.rv.v=e.target.value;save()}if(id==='nm'){S.name=e.target.value.trim().slice(0,30);save()}});
 
@@ -521,6 +547,7 @@ function boot(d){const f=fresh();S=Object.assign(f,(d&&d.scr?d:null)||load()||{}
   if(!TESTS.some(t=>t.id===S.tid)){S.tid=TESTS[0].id;if(S.scr!=='start')S.scr='start'}
   if(S.scr==='test'&&S.timed&&S.endAt&&Date.now()>S.endAt){render();return finish(true)}render()}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+cloudInit();
 }
 </script>
 </body>
