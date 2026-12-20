@@ -1,0 +1,87 @@
+/* Cermat, Matematika 5B, 2025, 2. řádný termín (M5PBD25C0T02). Úloha 7 (rýsování) vynechána. */
+{
+const KOR=['Na šňůrce jsou korálky ve *čtyřech skupinách*.','První skupina má nejmíň korálků. Každá další má *4krát víc* než skupina před ní. Ve *třetí* skupině je *32 korálků*.'];
+const STO=['V restauraci byla zarezervována *čtvrtina všech stolů*: *4 stoly pro čtyři* hosty a *5 stolů pro dva* hosty.'];
+const CTV=['Lepíme čtverečky se stranou *1 cm*. Vytváříme obdélníky, každý má *obvod 18 cm*. Jeden je na obrázku.'];
+const KAR=['Karel a Mirka napsali dvě různá dvojciferná čísla.','Karel má na místě *desítek* číslici o *3 větší* než Mirka, ale na místě *jednotek* číslici o *2 menší*.'];
+const MIN=['Věra, Pavel a Tomáš šetřili 4 měsíce jen *padesátikoruny*. Graf ukazuje, kolik mincí kdo vložil každý měsíc.'];
+const ZAH=['Záhon má tvar rovnostranného trojúhelníku. Rostliny jsou ve stejných rozestupech, jedna je i v každém vrcholu. Po *obvodu* je *39 rostlin*.','Žluté rostliny tvoří *6 stejných* žlutých trojúhelníků, fialové *3* fialové trojúhelníky. Fialový má o *1 řadu víc* než žlutý (viz obrázek vpravo).'];
+const OBR=['Ve čtvercové síti je 7 obrazců. Čtvereček má stranu *1 cm* a obsah *1 cm²*.'];
+const O14=['K velkému bílému čtverci připojujeme čtverečky.','1. obrazec je čtverec, vznikl připojením *7 tmavých* čtverečků. Jeho obvod je *80 cm*.','2. obrazec (také čtverec) vznikl připojením dalších *20* čtverečků dvou velikostí. 3. obrazec (obdélník) vznikl připojením dalších *11* čtverečků.'];
+const AN={type:'choice',k:['A','N'],o:['pravdivé','nepravdivé']};
+const ODP=['žádný obrazec','1 obrazec','2 obrazce','3 obrazce','4 obrazce','5 obrazců'];
+TESTS.push({id:'m5b-2025',subj:'m',title:'Matematika 2025, 2. řádný termín',sub:'Cermat · bez úlohy 7 (rýsování)',min:70,
+groups:{'8':[0,0,2,4],'13':[0,1,3,5]},q:[
+{n:'1.1',t:['Neznámé číslo vydělím *sedmi*, přičtu *3* a výsledek *zdvojnásobím*. Dostanu *20*.','Jaké je neznámé číslo?'],type:'num',a:49,p:1,topic:['neznama'],
+ steps:['Jdi pozpátku od konce. Před zdvojnásobením: 20 : 2.','Před přičtením 3: odečti 3.','Před dělením sedmi: vynásob sedmi.'],hint:'(10 − 3) · 7',sol:['20 : 2 = 10','10 − 3 = 7','7 · 7 = *49*']},
+{n:'1.2',t:['Neznámé číslo zvětšené o *jednu jeho polovinu* se rovná *198*.','Jaké je neznámé číslo?'],type:'num',a:132,p:1,topic:['neznama','zlomky'],
+ steps:['Číslo jsou 2 poloviny. Plus jedna polovina = 3 poloviny.','3 poloviny = 198. Kolik je jedna polovina?'],hint:'198 : 3 · 2',sol:['1 polovina = 198 : 3 = 66','číslo = 2 · 66 = *132*']},
+{n:'1.3',t:['*Součet* dvou neznámých čísel je *109* a jejich *rozdíl* je *13*.','Napiš obě čísla (oddělená středníkem).'],type:'nums',a:[48,61],err:1,p:2,topic:['neznama'],
+ steps:['Větší číslo = menší + 13.','Když od součtu odečteš 13, zbudou dvě stejná menší čísla: 109 − 13 = 96.'],hint:'96 : 2',sol:['menší: 96 : 2 = 48','větší: 48 + 13 = 61','*48; 61*']},
+{n:'2.1',t:['Jaké číslo patří do rámečku?','*18 m − 15 dm + □ cm = 20 m*'],type:'num',a:350,p:1,unit:'cm',topic:['jednotky'],
+ steps:['Převeď všechno na cm: 18 m = 1 800 cm, 15 dm = 150 cm, 20 m = 2 000 cm.','1 800 − 150 = 1 650. Kolik chybí do 2 000?'],hint:'2 000 − 1 650',sol:['1 800 − 150 = 1 650 cm','2 000 − 1 650 = *350*']},
+{n:'2.2',t:['Jaké číslo patří do rámečku?','*4 · □ g − 3 kg = 1/5 kg*'],type:'num',a:800,p:1,unit:'g',topic:['jednotky','zlomky'],
+ steps:['Převeď na gramy: 3 kg = 3 000 g, pětina kg = 1 000 : 5 = 200 g.','4 · □ = 3 000 + 200.'],hint:'3 200 : 4',sol:['4 · □ = 3 200 g','□ = *800*']},
+{n:'2.3',t:['Jaké číslo patří do rámečku?','*1/4 h + □ s = 20 min*'],type:'num',a:300,p:1,unit:'s',topic:['jednotky','zlomky'],
+ steps:['Čtvrt hodiny = 15 minut. Kolik minut chybí do 20?','1 minuta = 60 sekund.'],hint:'5 · 60',sol:['20 − 15 = 5 min','5 min = *300 s*']},
+{n:'3.1',ctx:KOR,t:['Kolik korálků je na šňůrce *celkem*?'],type:'num',a:170,p:2,topic:['slovni'],
+ steps:['Ve 3. skupině je 32. Ve 2. je 4krát méně: 32 : 4. V 1. zase 4krát méně.','Ve 4. skupině je 4krát víc než ve 3.','Sečti všechny čtyři skupiny.'],hint:'2 + 8 + 32 + 128',sol:['skupiny: 2, 8, 32, 128','celkem *170*']},
+{n:'3.2',ctx:KOR,t:['Kolikrát víc korálků má *čtvrtá* skupina než *druhá*?'],type:'num',a:16,p:1,topic:['slovni'],
+ steps:['2. skupina 8, 4. skupina 128 (úloha 3.1).','Nebo: z 2. do 3. je to 4krát, z 3. do 4. zase 4krát.'],hint:'4 · 4',sol:['128 : 8 = *16krát*']},
+{n:'3.3',ctx:KOR,t:['Od začátku šňůrky se pravidelně střídají *4 černé a 1 bílý* korálek.','Kolik *černých* korálků je ve *čtvrté* skupině?'],type:'num',a:102,p:2,topic:['slovni','delitelnost'],
+ notes:['1.–3. skupina: 42 korálků','4. skupina: 43. až 170. korálek','opakuje se 5: ●●●●○'],ask:'kolik černých je v prvních 42 a kolik ve všech 170',
+ steps:['Před 4. skupinou je 2 + 8 + 32 = 42 korálků. Na celé šňůrce 170.','Na celé šňůrce: 170 : 5 = 34 pětic, v každé 4 černé → 136 černých.','V prvních 42: 8 pětic (40 korálků) = 32 černých, a 41. i 42. jsou také černé → 34. Odečti.'],
+ hint:'136 − 34',sol:['celá šňůrka: 34 · 4 = 136 černých','prvních 42: 32 + 2 = 34 černých','4. skupina: 136 − 34 = *102*']},
+{n:'4.1',ctx:STO,t:['Kolik stolů je v restauraci *celkem*?'],type:'num',a:36,p:1,topic:['zlomky'],
+ steps:['Rezervováno je 4 + 5 stolů. To je čtvrtina.'],hint:'9 · 4',sol:['čtvrtina = 9 stolů','celkem 9 · 4 = *36*']},
+{n:'4.2',ctx:STO,t:['Polovina stolů je pro *dva* hosty, třetina pro *tři* a ostatní pro *čtyři*.','Kolik míst je u všech stolů celkem?'],type:'num',a:96,p:2,topic:['zlomky','slovni'],
+ steps:['Stolů je 36. Polovina = 18, třetina = 12, zbytek 36 − 18 − 12.','Spočítej místa: 18 · 2 + 12 · 3 + 6 · 4.'],hint:'36 + 36 + 24',sol:['18 stolů po 2 = 36','12 stolů po 3 = 36','6 stolů po 4 = 24','celkem *96*']},
+{n:'5.1',ctx:CTV,img:'m25b_ctv',t:['Kolik cm měří *nejdelší* možná strana takového obdélníku?'],type:'num',a:8,p:1,unit:'cm',topic:['obvod'],
+ steps:['Obvod 18 = 2 · (délka + šířka). Délka + šířka = 9.','Šířka musí být aspoň 1 cm.'],hint:'9 − 1',sol:['délka + šířka = 9','nejdelší: 9 − 1 = *8 cm*']},
+{n:'5.2',ctx:CTV,img:'m25b_ctv',t:['Kolik *různých obsahů* mají všechny takové obdélníky?'],type:'num',a:4,p:2,topic:['obsah','obvod'],
+ steps:['Délka + šířka = 9. Vypiš možnosti: 1 a 8, 2 a 7, 3 a 6, 4 a 5.','Spočítej obsahy. (5 a 4 je ten samý obdélník jako 4 a 5.)'],hint:'8, 14, 18, 20',sol:['1 · 8 = 8, 2 · 7 = 14, 3 · 6 = 18, 4 · 5 = 20','*4* různé obsahy']},
+{n:'5.3',ctx:CTV,img:'m25b_ctv',t:['Jaký je *největší* možný obsah (v cm²)?'],type:'num',a:20,p:1,unit:'cm²',topic:['obsah'],
+ steps:['Podívej se na obsahy z 5.2: 8, 14, 18, 20.'],hint:'4 · 5',sol:['4 · 5 = *20 cm²*']},
+{n:'6.1',ctx:KAR,t:['O kolik se liší Karlovo a Mirčino číslo?'],type:'num',a:28,p:2,topic:['slovni'],
+ steps:['3 desítky navíc = o 30 víc.','2 jednotky méně = o 2 méně.'],hint:'30 − 2',sol:['+30 a −2','liší se o *28*']},
+{n:'6.2',ctx:KAR,t:['Čísla se liší o *třetinu Karlova* čísla.','Jaké číslo napsala Mirka?'],type:'num',a:56,p:2,topic:['zlomky','slovni'],
+ steps:['Rozdíl je 28 (úloha 6.1). To je třetina Karlova čísla.','Karlovo číslo = 3 · 28. Mirčino je o 28 menší.'],hint:'84 − 28',sol:['Karel: 3 · 28 = 84','Mirka: 84 − 28 = *56*']},
+{n:'8.1',grp:'8',ctx:MIN,img:'m25b_graf',t:['Je tvrzení pravdivé (A), či ne (N)?','Věra vložila v *lednu* tolik korun, kolik během *zbývajících tří* měsíců dohromady.'],...AN,a:'N',topic:['graf'],
+ steps:['Věra je horní (šedá) část sloupce. Leden: 13 − 6 = 7.','Únor 11 − 8 = 3, březen 12 − 10 = 2, duben 10 − 7 = 3.'],hint:'7 × 3 + 2 + 3',sol:['leden 7 mincí','ostatní 3 + 2 + 3 = 8','7 ≠ 8 → *N*']},
+{n:'8.2',grp:'8',ctx:MIN,img:'m25b_graf',t:['Je tvrzení pravdivé (A), či ne (N)?','V *únoru* vložili Pavel s Věrou dohromady *třikrát víc* korun než Tomáš.'],...AN,a:'N',topic:['graf'],
+ steps:['Únor: Tomáš 3 mince. Pavel + Věra = 11 − 3.','Třikrát víc než 3 je 9.'],hint:'8 × 9',sol:['Pavel + Věra = 8','3 · 3 = 9 ≠ 8 → *N*']},
+{n:'8.3',grp:'8',ctx:MIN,img:'m25b_graf',t:['Je tvrzení pravdivé (A), či ne (N)?','Tomáš vložil v *dubnu* víc než *jednu devítinu* všech peněz, které děti našetřily za 4 měsíce.'],...AN,a:'N',topic:['graf','zlomky'],
+ steps:['Všechny mince: 13 + 11 + 12 + 10. Stačí počítat mince, všechny jsou po 50 Kč.','Devítina ze 46 je trochu víc než 5. Tomáš v dubnu vložil 5.'],hint:'9 · 5 = 45 < 46',sol:['celkem 46 mincí','devítina z 46 je víc než 5','Tomáš 5 → není víc → *N*']},
+{n:'9',ctx:['Do bílých polí patří čísla *27, 50, 62* a jedno *neznámé* číslo.','Číslo v šedém poli je *součin* čísel v řádku nebo sloupci.'],img:'m25b_tab',
+ t:['Jaké je neznámé číslo?'],type:'choice',o:['13','16','23','26','jiné číslo'],a:'A',p:2,topic:['tabulka','delitelnost'],
+ steps:['1. sloupec: ? · 11 = 682. Které číslo to je? 2. sloupec: 29 · ? = 783.','2. řádek: 11 · 27 · ? = 14 850.','3. sloupec: ? · 50 = 650.'],
+ hint:'650 : 50',sol:['sloupce: 62, 27; řádek 2: 50','650 : 50 = *13 (A)*']},
+{n:'10',ctx:ZAH,img:'m25b_zahon',t:['Kolik rostlin tvoří *jeden žlutý* trojúhelník?'],type:'choice',o:['6','9','10','12','15'],a:'C',p:2,topic:['prostor','slovni'],
+ notes:['39 po obvodu','strana: ? rostlin','řady: žlutý + fialový + fialový'],ask:'kolik rostlin je na jedné straně',
+ steps:['Po obvodu 39 rostlin, rohy se počítají jednou: na každé straně je 39 : 3 + 1 = 14 rostlin. Velký trojúhelník má tedy 14 řad.','Shora dolů: žlutý (n řad), pod ním fialový (n + 1 řad), dole zase fialové (n + 1 řad). n + (n + 1) + (n + 1) = 14.','Žlutý má 4 řady: 1 + 2 + 3 + 4.'],
+ hint:'n = 4 → 1 + 2 + 3 + 4',sol:['strana 14 rostlin → 14 řad','4 + 5 + 5 = 14 → žlutý má 4 řady','1 + 2 + 3 + 4 = *10 (C)*']},
+{n:'11',ctx:ZAH,img:'m25b_zahon',t:['Kolik *fialových* rostlin je na celém záhonu?'],type:'choice',o:['36','45','48','51','víc než 51'],a:'B',p:2,topic:['prostor','slovni'],
+ steps:['Žlutý trojúhelník má 4 řady, fialový o 1 víc: 5 řad.','Fialový: 1 + 2 + 3 + 4 + 5. Fialové trojúhelníky jsou 3.'],hint:'3 · 15',sol:['fialový: 15 rostlin','3 · 15 = *45 (B)*']},
+{n:'12',ctx:['Ve stavebnici je *krychle (K)* a *hranol (H)* = 2 krychle.','Adam a Marek postavili stejně velké kvádry. Adam jen z hranolů, Marek z hranolů *i* krychlí.'],img:'m25b_kv',
+ t:['Jaký je *největší* možný počet hranolů v Markově kvádru?'],type:'choice',o:['2','6','7','8','jiný počet'],a:'D',p:2,topic:['prostor'],
+ steps:['Kvádr je 4 krychle široký, 3 hluboký a 2 vysoký: 4 · 3 · 2 = 24 krychlí. Adam má 12 hranolů.','Na Markově obrázku hledej kostky, které musí být krychle: má čtvereček na dvou viditelných stěnách (zepředu i shora, nebo zepředu i z boku).','Takových krychlí je 8. Zbytek 24 − 8 = 16 krychlí může tvořit hranoly.'],
+ hint:'(24 − 8) : 2',sol:['kvádr = 24 krychlí','viditelných krychlí je 8','16 : 2 = *8 hranolů (D)*']},
+{n:'13.1',grp:'13',ctx:OBR,img:'m25b_obr',t:['Kolik obrazců má obsah *3 cm²*?'],type:'choice',o:ODP,a:'F',topic:['obsah'],
+ steps:['Tmavý trojúhelník: 2 · 4 : 2 = 4. Domeček: čtverec 2 · 2 + střecha 2 · 2 : 2 = 6.','Rovnoběžník (výška 3, šířka 1): 3. Trojúhelník vpravo dole: 3 · 2 : 2 = 3. Lichoběžník dole: 3. Kosočtverec (úhlopříčky 3 a 2): 3.','Šipka nahoře: složená z čtverečků a půlek, také 3.'],
+ hint:'všechny kromě tmavého a domečku',sol:['obsah 3 má 5 obrazců → *F*']},
+{n:'13.2',grp:'13',ctx:OBR,img:'m25b_obr',t:['Kolik obrazců je *osově souměrných* (aspoň podle jedné osy)?'],type:'choice',o:ODP,a:'E',topic:['prostor'],
+ steps:['Osově souměrný = dá se přeložit napůl tak, že se obě půlky kryjí.','Domeček, lichoběžník dole a kosočtverec jdou přeložit. Šipka se dá přeložit šikmo.','Tmavý trojúhelník, trojúhelník vpravo dole a rovnoběžník ne.'],
+ hint:'domeček, lichoběžník, kosočtverec, šipka',sol:['souměrné jsou 4 obrazce → *E*']},
+{n:'13.3',grp:'13',ctx:OBR,img:'m25b_obr',t:['Kolik *světlých* obrazců má *stejný obvod* jako tmavý trojúhelník?'],type:'choice',o:ODP,a:'D',topic:['obvod'],
+ steps:['Tmavý: rovné strany 2 a 4 a šikmá „2 doprava, 4 dolů“. Ta šikmá je stejně dlouhá jako dvě šikmé „1 doprava, 2 dolů“.','Takže tmavý = 6 cm + 2 šikmé „1 a 2“.','Rovnoběžník: 3 + 3 + 2 šikmé „1 a 2“. Lichoběžník: 5 + 1 + 2 šikmé „2 a 1“. Domeček: 2 + 2 + 2 + 2 šikmé „1 a 2“.'],
+ hint:'rovnoběžník, lichoběžník, domeček',sol:['všechny mají 6 cm + dvě šikmé „1 a 2“','*3 obrazce (D)*']},
+{n:'14.1',ctx:O14,img:'m25b_obr14',t:['Jaký je *obvod druhého* obrazce (v cm)?'],type:'num',a:120,p:1,unit:'cm',topic:['obvod'],
+ steps:['1. obrazec: obvod 80, strana 20 cm. Má 4 tmavé čtverečky na straně → tmavý čtvereček 5 cm.','2. obrazec: vlevo světlé malé, nahoře a vpravo bílé větší. Vlevo je 5 světlých na výšku 20 → světlý má 4 cm.','Dole je 6 světlých: 24 cm. Nahoře 5 bílých přes celou šířku, vpravo 4 bílé na 24 cm → bílý má 6 cm. Strana = 24 + 6 = 30.'],
+ hint:'strana 30 cm',sol:['tmavý 5 cm, světlý 4 cm, bílý 6 cm','strana 2. obrazce 4 + 20 + 6 = 30 cm','obvod 4 · 30 = *120 cm*']},
+{n:'14.2',ctx:O14,img:'m25b_obr14',t:['O kolik cm se liší délky *sousedních stran třetího* obrazce?'],type:'num',a:2,p:1,unit:'cm',topic:['obvod'],
+ steps:['Vpravo přibyl sloupec tmavých (5 cm) → šířka 30 + 5 = 35.','Dole přibylo 5 velkých čtverečků přes šířku 35 → každý má 7 cm. Výška 30 + 7 = 37.'],hint:'37 − 35',sol:['šířka 35 cm, výška 37 cm','rozdíl *2 cm*']},
+{n:'14.3',ctx:O14,img:'m25b_cara',t:['Na obrázku je silně vyznačená *uzavřená lomená čára* po stranách čtverečků ve 3. obrazci.','Jak je dlouhá (v cm)?'],type:'num',a:134,p:2,unit:'cm',topic:['obvod'],
+ steps:['Čára je uzavřená: doprava ujde stejně jako doleva a dolů stejně jako nahoru.','Nejvíc vpravo dojde k pravému okraji bílých čtverců 2. obrazce: 30 cm od levého okraje. Vodorovné úseky jsou tedy 2 · 30.','Nahoře začíná u horního okraje a dojde až dolů: 37 cm. Svislé úseky jsou 2 · 37.'],
+ hint:'2 · 30 + 2 · 37',sol:['vodorovně 2 · 30 = 60 cm','svisle 2 · 37 = 74 cm','celkem *134 cm*']}
+]});
+}
