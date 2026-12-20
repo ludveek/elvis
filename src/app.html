@@ -214,7 +214,7 @@ function wordErr(q,v){let tk=String(v||'').split(/[,;\n]+/).map(nrmT).filter(Boo
   const used=new Set();let extra=0;
   tk.forEach(x=>{const j=q.a.findIndex((vs,k)=>!used.has(k)&&vs.some(a=>nrmT(a)===x));if(j<0)extra++;else used.add(j)});
   return extra+(q.a.length-used.size)}
-function sentOk(q,v){const tk=String(v||'').trim().split(/\s+/).map(x=>x.replace(/[.,!?]/g,'')).filter(Boolean);return{n:tk.length===q.words,f:tk.some(x=>x.toLowerCase()===q.must)}}
+function sentOk(q,v){const tk=String(v||'').trim().split(/\s+/).map(x=>x.replace(/[.,!?]/g,'')).filter(Boolean);return{n:tk.length===q.words,f:tk.some(x=>[].concat(q.must).includes(x.toLowerCase()))}}
 function score(q,v){if(v==null||String(v).trim()==='')return 0;const P=q.p||1;
   if(q.type==='words')return Math.max(0,P-wordErr(q,v));
   if(q.type==='nums'&&q.err){const g=[...new Set((String(v).match(/\d+/g)||[]).map(Number))].filter(x=>!q.rng||x>=q.rng[0]&&x<=q.rng[1]);return Math.max(0,P-q.a.filter(x=>!g.includes(x)).length-g.filter(x=>!q.a.includes(x)).length)}
@@ -233,7 +233,7 @@ function check(q,v){if(v==null||String(v).trim()==='')return false;
   return[].concat(q.a).some(a=>Math.abs(num(v)-Number(a))<1e-9)}
 const optText=(q,v)=>{const i=keys(q).indexOf(v);return v+') '+(q.o[i]??'')};
 const shown=(q,v)=>v==null||v===''?'nic':q.type==='choice'?optText(q,v):v+(q.unit?' '+q.unit:'');
-const right=q=>q.type==='choice'?optText(q,q.a):q.type==='nums'?q.a.join('; '):q.type==='words'?q.a.map(x=>x[0]).join(', '):q.type==='text'?q.a[0]:q.type==='order'?q.a:q.type==='sent'?'věta o '+q.words+' slovech s tvarem „'+q.must+'“':[].concat(q.a)[0]+(q.unit?' '+q.unit:'');
+const right=q=>q.type==='choice'?optText(q,q.a):q.type==='nums'?q.a.join('; '):q.type==='words'?q.a.map(x=>x[0]).join(', '):q.type==='text'?q.a[0]:q.type==='order'?q.a:q.type==='sent'?'věta o '+q.words+' slovech s tvarem „'+[].concat(q.must).join(' / ')+'“':[].concat(q.a)[0]+(q.unit?' '+q.unit:'');
 
 /* ---- předčítání ---- */
 function speak(lines){try{const s=speechSynthesis;s.cancel();
