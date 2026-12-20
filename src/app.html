@@ -263,16 +263,13 @@ function vStart(){if(!S.subj||!SUBJ[S.subj])return vHub();
   const sb=S.subj,list=TESTS.filter(t=>subjOf(t)===sb);
   return`${head()}<main><button class="ghost small" id="hub">← Všechny předměty</button><h2 style="font-size:clamp(28px,5vw,38px);margin:18px 0 0">${SUBJ[sb][0]}</h2>
 <div class="tests">${list.map(t=>`<div class="card test"><h3>${esc(t.title)}</h3><div class="meta">${t.q.length} úloh · ${maxP(t)} bodů · ${esc(t.sub||'')}</div>
-<div class="opt"><label class="switch">Časový limit <input class="num" type="number" min="1" max="120" id="mn-${t.id}" data-min="${t.id}" value="${S.mins[t.id]||t.min}"> minut</label></div>
-<button class="big" data-go="${t.id}">Začít test</button></div>`).join('')}</div>
+<div class="meta">Časový limit ${t.min} minut</div>
+<div class="row" style="margin-top:14px"><button class="big" data-go="${t.id}">Začít test</button></div></div>`).join('')}</div>
 ${vProg(sb)}</main>`}
 function vHub(){const h=hist();
   return`${head()}<section class="hero"><div class="in"><h2>Ahoj${hi()}! Co budeme trénovat?</h2><p>Vyber si předmět. Úlohy přijdou jedna po druhé. Na konci uvidíš, jak ti to šlo, a chyby si opravíš.</p></div></section>
 <main><div class="subjs">${Object.entries(SUBJ).map(([k,[n,d]])=>{const ts=TESTS.filter(t=>subjOf(t)===k),last=h.filter(r=>ts.some(t=>t.id===r.t)).slice(-1)[0];
   return`<button class="subj" data-subj="${k}"><b>${n}</b><span>${esc(d)}</span><span>${ts.length} ${ts.length===1?'test':ts.length<5?'testy':'testů'}${last?` · naposledy ${Math.round(last.p/last.m*100)} %`:''}</span></button>`}).join('')}</div>
-<div class="card" style="margin-top:20px"><div class="opt" style="margin:0"><label class="switch">Jak ti mám říkat? <input class="txt" id="nm" value="${esc(S.name)}" placeholder="třeba Edo"></label>
-<label class="switch"><input type="checkbox" id="gd" ${S.guide?'checked':''}> Pomocník radí během testu</label>
-<label class="switch"><input type="checkbox" id="tmd" ${S.timed?'checked':''}> Hlídat čas jako u přijímaček</label></div></div>
 ${vProg('')}</main>`}
 function vProg(sb){const h=hist().filter(r=>!sb||subjOf(TESTS.find(t=>t.id===r.t)||{})===sb);if(!h.length)return'';const last=h.slice(-20);
   const pc=r=>Math.round(r.p/r.m*100),avg=a=>a.length?Math.round(a.reduce((s,r)=>s+pc(r),0)/a.length):0;
@@ -334,7 +331,7 @@ function render(){const V={start:vStart,test:vTest,result:vResult,review:vReview
 
 /* ---- logika testu ---- */
 function startTest(id){const t=TESTS.find(x=>x.id===id);const mn=$('#mn-'+id);
-  let m=Math.round(+(mn?.value));if(!(m>=1&&m<=120))m=t.min;S.mins[id]=m;
+  const m=t.min;S.mins[id]=m;
   Object.assign(S,{scr:'test',tid:id,ans:{},cur:0,start:Date.now(),endAt:S.timed?Date.now()+m*60000:0,used:0,timeout:false,res:null,rv:null,asked:{},said:{}});
   toast='';pop=S.guide?{k:'start'}:null;render()}
 function grab(){const i=$('#a1');if(i)S.ans[S.cur]=i.value.trim()}
@@ -404,7 +401,7 @@ document.addEventListener('change',e=>{const el=e.target;
 document.addEventListener('input',e=>{const id=e.target.id;
   if(id==='a1'){S.ans[S.cur]=e.target.value.trim();save()}if(id==='a2'){S.rv.v=e.target.value;save()}if(id==='nm'){S.name=e.target.value.trim().slice(0,30);save()}});
 
-function boot(d){const f=fresh();S=Object.assign(f,(d&&d.scr?d:null)||load()||{});S.mins=S.mins||{};for(const k in S.mins)if(!(S.mins[k]>=1&&S.mins[k]<=120))delete S.mins[k];S.asked=S.asked||{};S.said=S.said||{};
+function boot(d){const f=fresh();S=Object.assign(f,(d&&d.scr?d:null)||load()||{});Object.assign(S,{name:'Edo',timed:true,guide:true,mins:{}});S.mins=S.mins||{};for(const k in S.mins)if(!(S.mins[k]>=1&&S.mins[k]<=120))delete S.mins[k];S.asked=S.asked||{};S.said=S.said||{};
   if(!TESTS.some(t=>t.id===S.tid)){S.tid=TESTS[0].id;if(S.scr!=='start')S.scr='start'}
   if(S.scr==='test'&&S.timed&&S.endAt&&Date.now()>S.endAt){render();return finish(true)}render()}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
