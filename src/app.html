@@ -110,6 +110,9 @@ h3.sec{font-size:22px;margin:30px 0 8px}
 .subj{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:22px;min-height:150px;font-weight:600}
 .subj b{font-size:30px;line-height:1.1}.subj span{color:var(--soft);font-size:16px}.subj:hover{background:var(--hl)}
 .ctx u,.qtext u{text-decoration-thickness:2px;text-underline-offset:3px}
+.trow{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 3.5em;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.trow .bar{margin:0;height:14px}.trow small{grid-column:1/-1;color:var(--soft);font-size:14px}
+@media(max-width:600px){.trow{grid-template-columns:minmax(0,1fr) 3.5em}.trow .bar{grid-column:1/-1;grid-row:2}}
 .note{color:var(--soft);font-size:14px;margin-top:24px}
 .sol{margin-top:18px}
 .sol h4{margin:0 0 6px;font-size:20px}
@@ -267,12 +270,27 @@ function vStart(){if(!S.subj||!SUBJ[S.subj])return vHub();
 ${Object.entries(KIND).map(([kd,kn])=>{const L=list.filter(t=>kindOf(t)===kd);return L.length?`<h3 class="sec">${kn[0].toUpperCase()+kn.slice(1)}</h3><div class="tests" style="margin-top:8px">${L.map(t=>`<div class="card test"><h3>${esc(t.title)}</h3><div class="meta">${t.q.length} úloh · ${maxP(t)} bodů · ${esc(t.sub||'')}</div>
 <div class="meta">Časový limit ${t.min} minut</div>
 <div class="row" style="margin-top:14px"><button class="big" data-go="${t.id}">Začít test</button></div></div>`).join('')}</div>`:''}).join('')}
-${progAll(sb)}</main>`}
+${progAll(sb)}${vTopics(sb)}${vTests(sb)}</main>`}
 function vHub(){const h=hist();
   return`${head()}<section class="hero"><div class="in"><h2>Ahoj${hi()}! Co budeme trénovat?</h2><p>Vyber si předmět. Úlohy přijdou jedna po druhé. Na konci uvidíš, jak ti to šlo, a chyby si opravíš.</p></div></section>
 <main><div class="subjs">${Object.entries(SUBJ).map(([k,[n,d]])=>{const ts=TESTS.filter(t=>subjOf(t)===k),last=h.filter(r=>ts.some(t=>t.id===r.t)).slice(-1)[0];
   return`<button class="subj" data-subj="${k}"><b>${n}</b><span>${esc(d)}</span><span>${ts.length} ${ts.length===1?'test':ts.length<5?'testy':'testů'}${last?` · naposledy ${Math.round(last.p/last.m*100)} %`:''}</span></button>`}).join('')}</div>
 ${Object.keys(SUBJ).map(progAll).join('')}</main>`}
+const TN=k=>BASICS[k]?BASICS[k][0]:k==='x'?'Ostatní':k;
+function vTests(sb){const h=hist();const ts=TESTS.filter(t=>subjOf(t)===sb);
+  const rows=ts.map(t=>{const a=h.filter(r=>r.t===t.id),pc=r=>Math.round(r.p/r.m*100);return{t,a,last:a.length?pc(a[a.length-1]):null,best:a.length?Math.max(...a.map(pc)):null,avg:a.length?Math.round(a.reduce((s,r)=>s+pc(r),0)/a.length):null}}).filter(x=>x.a.length);
+  if(!rows.length)return'';rows.sort((x,y)=>x.last-y.last);
+  return`<h3 class="sec">Výsledky podle testů</h3><p class="note" style="margin:0 0 8px">Nahoře jsou testy, kterým je potřeba se věnovat víc.</p><div class="card"><div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Pokusů</th><th>Naposledy</th><th>Nejlépe</th><th>Průměr</th></tr></thead><tbody>
+${rows.map(x=>`<tr><td>${esc(x.t.title)}</td><td>${x.a.length}</td><td><b style="color:${x.last>=70?'var(--ok)':x.last>=50?'#b07d00':'var(--bad)'}">${x.last} %</b></td><td>${x.best} %</td><td>${x.avg} %</td></tr>`).join('')}</tbody></table></div></div>`}
+function vTopics(sb){const h=hist().filter(r=>r.it&&subjOf(TESTS.find(t=>t.id===r.t)||{})===sb);if(!h.length)return'';
+  const A={};let miss=0;
+  h.forEach(r=>{const care=new Set(r.care||[]),help=new Set(r.help||[]);r.it.forEach(([n,tp,o,e])=>{if(e)miss++;(tp?tp.split(','):['x']).forEach(k=>{const a=A[k]=A[k]||{n:0,ok:0,care:0,help:0,miss:0};a.n++;if(o)a.ok++;else if(e)a.miss++;else if(care.has(n))a.care++;else if(help.has(n))a.help++})})});
+  const L=Object.entries(A).map(([k,a])=>({k,...a,pc:Math.round(a.ok/a.n*100)})).sort((x,y)=>x.pc-y.pc);
+  const good=L.filter(x=>x.pc>=80&&x.n>=3).map(x=>TN(x.k)),bad=L.filter(x=>x.pc<60&&x.n>=2).map(x=>TN(x.k)),careT=L.filter(x=>x.care>=2).map(x=>TN(x.k));
+  return`<h3 class="sec">Rozbor podle typu úloh</h3><div class="card">
+<div class="kpi">${bad.length?`<div><b style="font-size:19px">${esc(bad.slice(0,3).join(', '))}</b>na tom je potřeba zapracovat</div>`:''}${good.length?`<div><b style="font-size:19px">${esc(good.slice(0,3).join(', '))}</b>to už jde dobře</div>`:''}</div>
+${L.map(x=>`<div class="trow"><span>${esc(TN(x.k))}</span><div class="bar"><span style="width:${x.pc}%;background:${x.pc>=70?'var(--ok)':x.pc>=50?'#d99a00':'var(--bad)'}"></span></div><b>${x.pc} %</b><small>${x.ok} z ${x.n} správně napoprvé${x.miss?` · ${x.miss}× nestihl`:''}</small></div>`).join('')}
+<p class="note">Procenta = kolik úloh daného typu měl správně napoprvé, ze všech testů předmětu. Nestihl = úloha zůstala prázdná.</p></div>`}
 function vProg(sb,kd){const h=hist().filter(r=>{const t=TESTS.find(t=>t.id===r.t)||{};return subjOf(t)===sb&&kindOf(t)===kd});if(!h.length)return'';const last=h.slice(-20);
   const pc=r=>Math.round(r.p/r.m*100),avg=a=>a.length?Math.round(a.reduce((s,r)=>s+pc(r),0)/a.length):0;
   const a5=avg(h.slice(-5)),b5=avg(h.slice(-10,-5));const trend=h.length<6?'':a5>b5?`o ${a5-b5} % lépe`:a5<b5?`o ${b5-a5} % hůř`:'stejně';
@@ -309,10 +327,10 @@ function vReview(){const t=T(),R=S.rv,i=R.list[R.pos],q=t.q[i],st=R.st,solved=R.
 <div class="qh"><span>Úloha ${esc(qn(q,i))}</span><span class="yours">Tvoje odpověď: ${esc(shown(q,S.ans[i]))}</span></div>
 ${qTools(q)}${qBody(q)}
 ${st===0?`<div class="msg info">Tohle ještě nesedí. Nevadí! Ukážu ti, jak na to, a pak to spočítáš sám.</div>${basicsBox(q)}<div class="row"><button class="big" id="show">Ukaž mi, jak na to</button></div>`:
-`<ol class="steps">${q.steps.slice(0,st).map((s,k)=>`<li><i>${k+1}</i><span>${fmt(s)}</span></li>`).join('')}</ol>
+`<ol class="steps">${q.steps.slice(0,R.self?0:st).map((s,k)=>`<li><i>${k+1}</i><span>${fmt(s)}</span></li>`).join('')}</ol>
 ${st<q.steps.length?`<div class="row"><button class="big" id="next">Další krok</button></div>`:
 solved?`<div class="msg ok">Správně! ${esc(right(q))}. Výborně${hi()}, máš to.</div>${solBox(q)}<div class="row"><button class="big" id="nxt">${R.pos+1<R.list.length?'Další úloha':'Hotovo!'}</button></div>`:
-`<p style="font-weight:700;font-size:19px;margin:8px 0">Teď ty. Jaký je výsledek?</p>${answerBox(q,R.v,'a2')}
+`<p style="font-weight:700;font-size:19px;margin:8px 0">${R.self?'Dobře, zkus to sám. Jaký je správný výsledek?':'Teď ty. Jaký je výsledek?'}</p>${answerBox(q,R.v,'a2')}
 ${R.tries>=5?`<div class="msg info">Správně je <b>${esc(right(q))}</b>. Napiš to a zkus si zapamatovat postup.</div>`:R.tries>=3?`<div class="msg info">Nápověda: ${fmt(q.hint||q.steps[q.steps.length-1])}</div>`:R.tries?`<div class="msg bad">Ještě ne. Projdi si kroky nahoře a zkus to znovu.</div>`:''}
 <div class="row"><button class="big" id="ok2">Zkontrolovat</button></div>`}`}
 </div></main>`}
@@ -346,7 +364,8 @@ function finish(timeout){const t=T();grab();S.used=(Date.now()-S.start)/1000;S.t
   const ok=t.q.map((q,i)=>check(q,S.ans[i]));const p=points(t,ok,S.ans);
   S.res={ok,p,m:maxP(t)};S.scr='result';
   try{const h=hist();const d=new Date();S.hid=Date.now();
-    h.push({id:S.hid,d:d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),p,m:S.res.m,t:t.id,n:ok.length,ok:ok.filter(x=>x).length,sec:Math.round(S.used),lim:S.timed?S.mins[t.id]||t.min:0,to:S.timeout,miss:t.q.filter((_,i)=>S.ans[i]==null||S.ans[i]==='').length,bad:t.q.map((q,i)=>ok[i]?0:qn(q,i)).filter(x=>x)});
+    h.push({id:S.hid,d:d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),p,m:S.res.m,t:t.id,n:ok.length,ok:ok.filter(x=>x).length,sec:Math.round(S.used),lim:S.timed?S.mins[t.id]||t.min:0,to:S.timeout,miss:t.q.filter((_,i)=>S.ans[i]==null||S.ans[i]==='').length,bad:t.q.map((q,i)=>ok[i]?0:qn(q,i)).filter(x=>x),
+      it:t.q.map((q,i)=>[qn(q,i),(q.topic||[]).join(','),ok[i]?1:0,S.ans[i]==null||S.ans[i]===''?1:0])});
     localStorage.setItem(LH,JSON.stringify(h.slice(-500)))}catch(e){}
   render()}
 function updHist(o){try{const h=hist(),r=h.find(x=>x.id===S.hid);if(r){Object.assign(r,o);localStorage.setItem(LH,JSON.stringify(h))}}catch(e){}}
@@ -382,14 +401,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   case'yes':return finish(false);
   case'home':S.scr='start';S.subj=subjOf(t);return render();
   case'hub':S.subj='';return render();
-  case'rv':S.rv={t0:Date.now(),tt:0,list:S.res.ok.map((o,i)=>o?-1:i).filter(i=>i>=0),pos:0,st:0,tries:0,v:'',done:{}};S.scr='review';return render();
+  case'rv':S.rv={t0:Date.now(),tt:0,care:[],help:[],self:0,list:S.res.ok.map((o,i)=>o?-1:i).filter(i=>i>=0),pos:0,st:0,tries:0,v:'',done:{}};S.scr='review';return render();
   case'solv':S.rv=null;S.scr='done';return render();
   case'show':case'next':S.rv.st++;return render();
+  case'self':S.rv.self=1;S.rv.st=t.q[S.rv.list[S.rv.pos]].steps.length;return render();
   case'ok2':{const q=t.q[S.rv.list[S.rv.pos]];const i=$('#a2');if(i)S.rv.v=i.value.trim();
     if(!S.rv.v){shake();return}
-    if(check(q,S.rv.v)){S.rv.done[S.rv.list[S.rv.pos]]=1;return render()}
-    S.rv.tries++;S.rv.tt++;S.rv.v='';render();return shake()}
-  case'nxt':{const R=S.rv;if(R.pos+1<R.list.length)Object.assign(R,{pos:R.pos+1,st:0,tries:0,v:''});else{S.scr='done';updHist({fix:1,rvt:R.tt,rvs:Math.round((Date.now()-R.t0)/1000)})}return render()}
+    const R=S.rv,ix=R.list[R.pos];
+    if(check(q,R.v)){R.done[ix]=1;(R.self&&!R.tries?R.care:R.help).push(qn(q,ix));updHist({care:R.care,help:R.help});return render()}
+    R.tries++;R.tt++;R.v='';if(R.self){R.self=0;R.st=1;R.tries=0;toast='Nevadí. Projdeme to spolu krok za krokem.'}render();return shake()}
+  case'nxt':{const R=S.rv;if(R.pos+1<R.list.length)Object.assign(R,{pos:R.pos+1,st:0,tries:0,v:'',self:0});else{S.scr='done';updHist({fix:1,rvt:R.tt,rvs:Math.round((Date.now()-R.t0)/1000)})}return render()}
   case'exp':{const blob=new Blob([localStorage.getItem(LH)||'[]'],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='trenink-vysledky.json';document.body.append(a);a.click();a.remove();return}
   }});
 const curQ=()=>S.scr==='review'?S.rv.list[S.rv.pos]:S.cur;
