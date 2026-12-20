@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trénink na přijímačky</title>
-<meta name="claude:search" content="Procvičovací aplikace na přijímací zkoušky z matematiky pro páté třídy. Dítě řeší úlohy z testů jednu po druhé, volitelně s časovým limitem, pomocník mu radí s čtením zadání, pak dostane hodnocení a chyby si opraví s nápovědou krok za krokem. Ukládá historii a graf pokroku. Střídmý černobílý vzhled jako papírový test.">
+<meta name="claude:search" content="Procvičovací aplikace na přijímací zkoušky z matematiky a češtiny pro páté třídy. Na úvodní stránce je rozcestník podle předmětů. Dítě řeší úlohy z testů jednu po druhé, volitelně s časovým limitem, pomocník mu radí s čtením zadání, pak dostane hodnocení a chyby si opraví s nápovědou krok za krokem. Ukládá historii a graf pokroku. Střídmý černobílý vzhled jako papírový test.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2212%22%20fill%3D%22%23111%22/%3E%3Cg%20transform%3D%22rotate%28-40%2032%2032%29%22%3E%3Crect%20x%3D%2229.5%22%20y%3D%222%22%20width%3D%225%22%20height%3D%2230%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2227%22%20y%3D%221%22%20width%3D%2210%22%20height%3D%227%22%20rx%3D%222%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M32%2028c-6%200-10%203-10%208%200%203%202%204%202%206-3%201-6%204-6%209%200%207%206%2011%2014%2011s14-4%2014-11c0-5-3-8-6-9%200-2%202-3%202-6%200-5-4-8-10-8z%22%20fill%3D%22%23fff%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2244%22%20r%3D%224%22%20fill%3D%22%23111%22/%3E%3Crect%20x%3D%2227%22%20y%3D%2253%22%20width%3D%2210%22%20height%3D%222.5%22%20rx%3D%221%22%20fill%3D%22%23111%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="Trénink na přijímačky">
@@ -77,7 +77,7 @@ main{max-width:860px;margin:0 auto;padding:20px max(4vw,16px) 60px}
 .bar span{display:block;height:100%;background:var(--ok);border-radius:99px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;margin:16px 0}
 .cell{border-radius:6px;padding:6px;text-align:center;font-weight:900;font-size:17px}
-.cell.y{background:var(--okbg);color:var(--ok)}.cell.n{background:var(--badbg);color:var(--bad)}
+.cell.cy{background:var(--okbg);color:var(--ok)}.cell.cn{background:var(--badbg);color:var(--bad)}
 .cell small{display:block;font-size:13px;font-weight:600}
 .msg{border-radius:6px;padding:12px 16px;margin-top:16px;font-weight:700;font-size:19px}
 .msg.ok{background:var(--okbg);color:var(--ok)}.msg.bad{background:var(--badbg);color:var(--bad)}.msg.info{background:var(--hl)}
@@ -106,6 +106,10 @@ h3.sec{font-size:22px;margin:30px 0 8px}
 .shake{animation:sh .4s}
 @keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
+.subjs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.subj{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:22px;min-height:150px;font-weight:600}
+.subj b{font-size:30px;line-height:1.1}.subj span{color:var(--soft);font-size:16px}.subj:hover{background:var(--hl)}
+.ctx u,.qtext u{text-decoration-thickness:2px;text-underline-offset:3px}
 .note{color:var(--soft);font-size:14px;margin-top:24px}
 .sol{margin-top:18px}
 .sol h4{margin:0 0 6px;font-size:20px}
@@ -147,21 +151,31 @@ obvod:['Obvod',['Obvod = délky všech stran dohromady.','Obdélník: 2 · (a + 
 obsah:['Obsah',['Obsah = kolik čtverečků 1 × 1 se do tvaru vejde.','Obdélník: a · b, čtverec: a · a','Pravoúhlý trojúhelník = polovina obdélníku.','Šikmý tvar v síti: obal ho obdélníkem a odečti rohové trojúhelníky.']],
 zlomky:['Části celku',['Pětina = celek rozdělený na 5 stejných dílů, beru 1 díl.','Dvě pětiny = 2 takové díly.','Když vím, kolik jsou 2 díly, spočítám 1 díl a pak celek.','„O třetinu menší“ = rozdíl je třetina z většího čísla.']],
 graf:['Čtení grafu',['Nejdřív si přečti osy: co je dole a co vlevo.','Každý sloupec si přepiš na čísla.','Teprve potom počítej.']],
+poradi2:['Pořadí částí textu',['Najdi začátek: kde příběh teprve začíná?','Hledej, co na co navazuje (slova jako „pak“, „nakonec“, „hned“).','Najdi konec: slovo „nakonec“ často patří na konec.']],
 tabulka:['Tabulka se stejnými součty',['Sečti všechna čísla, která do tabulky patří.','Vyděl počtem řádků: to je součet jednoho řádku.','Začni řádkem nebo sloupcem, kde chybí jen jedno číslo.']],
 prostor:['Tělesa z kostek',['Kostka má 6 stěn.','Kde se dvě kostky dotýkají, ty stěny nejsou vidět.','Počítej, kolik stěn má která kostka schovaných.']],
 delitelnost:['Dělitelnost',['Dělitelné 2: končí sudou číslicí.','Dělitelné 5: končí na 0 nebo 5.','Dělitelné 3: ciferný součet je dělitelný 3.']],
+cteni:['Čtení s porozuměním',['„Jednoznačně vyplývá“ = musí to v textu opravdu stát. Nic si nedomýšlej.','Pozor na slova vždy, jen, pouze, všichni, nikdy. Často dělají tvrzení nepravdivým.','Najdi v textu místo, o kterém tvrzení mluví, a přečti ho znovu.']],
+pravopis:['Pravopis',['Vyjmenovaná slova a slova příbuzná (pykat, slyšet, bít…).','Shoda přísudku s podmětem: ženy/věci -y (stovky se vznášely), muži -i.','n / nn: slunce → prosluněný (jedno n), cena → cenný (dvě n).','ob-, v-: objednat (ob + jednat), oběhnout (ob + běhnout).']],
+souveti:['Věta jednoduchá a souvětí',['Najdi slovesa v určitém tvaru (přísudky).','Jedno sloveso = věta jednoduchá, dvě a víc = souvětí.','Čárka sama ještě neznamená souvětí.']],
+slovnidruhy:['Slovní druhy',['Podstatné jméno: kdo? co? (dům, zranění)','Přídavné jméno: jaký? (zraněný, ušní)','Sloveso: co dělá? (běží, tikat)','Název děje = podstatné jméno od slovesa (chůze, škytání).']],
+pady:['Pády',['1. kdo, co · 2. koho, čeho · 3. komu, čemu','4. koho, co · 5. oslovujeme · 6. o kom, o čem · 7. s kým, s čím','Pád zjistíš otázkou z věty: „bez Prahy“ → bez koho, čeho? → 2. pád.']],
+rozkaz:['Rozkazovací způsob',['Rozkaz nebo výzva: pojď!, mlčte!, buď hodný!','Podmiňovací způsob (bych, bys, by) to není.','Oznamovací (dělá, slyší) to taky není.']],
+tvorba:['Stavba slova',['Předpona je před kořenem: o-pevněný, nad-při-rozený.','Kořen je společný příbuzným slovům: ucho – ušní, sám – samotář.','Vzory: jarní (-í), mladý (-ý), muž (měkké zakončení), pán…']],
+vyznam:['Význam slov',['Synonyma = podobný význam (získal – nabyl).','Antonyma = opačný význam (zásadní – nepodstatný).','Vždy dosaď slovo do věty a poslouchej, jestli dává stejný smysl.']],
+poezie:['Básně',['Slabiky počítej tleskáním: a-us-te-le-si = 5.','Rým = podobný zvuk na konci verše (chvojí – odstrojí).']],
 jednotky:['Jednotky času',['1 hodina = 60 minut','půl hodiny = 30 minut','čtvrt hodiny = 15 minut']]};
 const TIPS=['Čti zadání po větách. Po každé větě se zastav a řekni si, co z ní víš.','Důležitá čísla si piš na papír zkráceně.','Když nevíš, přeskoč a vrať se k tomu na konci.','Na konci zkontroluj, jestli výsledek dává smysl.','Nejdřív udělej úlohy, které umíš. Body jsou body.','U výběru odpovědí si výsledek nejdřív spočítej sám, pak ho najdi v nabídce.'];
 
 const LS='trenink-prijimacky-v1',LH=LS+'-hist';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=s=>esc(s).replace(/\*(.+?)\*/g,'<b>$1</b>');
+const fmt=s=>esc(s).replace(/\*(.+?)\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<u>$1</u>').replace(/ \/ /g,'<br>');
 const L='ABCDEFGH';
 const keys=q=>q.k||L.split('');
 const SPK=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`;
 
-function fresh(){return{scr:'start',tid:TESTS[0].id,timed:true,guide:true,name:'',mins:{},ans:{},cur:0,endAt:0,start:0,used:0,timeout:false,res:null,rv:null,asked:{},said:{}}}
+function fresh(){return{subj:'',scr:'start',tid:TESTS[0].id,timed:true,guide:true,name:'',mins:{},ans:{},cur:0,endAt:0,start:0,used:0,timeout:false,res:null,rv:null,asked:{},said:{}}}
 function load(){try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}}
 let S=null;
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
@@ -169,7 +183,7 @@ function hist(){try{return JSON.parse(localStorage.getItem(LH))||[]}catch(e){ret
 const T=()=>TESTS.find(t=>t.id===S.tid)||TESTS[0];
 const qn=(q,i)=>q.n||String(i+1);
 function maxP(t){let s=0;t.q.forEach(q=>{if(!q.grp)s+=q.p||1});Object.values(t.groups||{}).forEach(g=>s+=g[g.length-1]);return s}
-function points(t,ok){let s=0;const c={};t.q.forEach((q,i)=>{if(q.grp)c[q.grp]=(c[q.grp]||0)+(ok[i]?1:0);else if(ok[i])s+=q.p||1});
+function points(t,ok,ans){let s=0;const c={};t.q.forEach((q,i)=>{if(q.grp)c[q.grp]=(c[q.grp]||0)+(ok[i]?1:0);else s+=score(q,ans[i])});
   for(const g in t.groups||{})s+=t.groups[g][c[g]||0]||0;return s}
 const hi=n=>S.name?`, ${esc(S.name)}`:'';
 const isWord=q=>!!(q.ctx||q.t.length>=3);
@@ -180,7 +194,22 @@ function num(v){v=String(v).replace(/\s/g,'').replace(',','.');
   const f=v.match(/^(-?\d+)\/(\d+)/);if(f)return +f[1]/+f[2];
   const m=v.match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):NaN}
 const nrm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+const nrmT=s=>String(s).toLowerCase().replace(/[.!?„“"]/g,'').replace(/\s+/g,' ').trim();
+function wordErr(q,v){let tk=String(v||'').split(/[,;\n]+/).map(nrmT).filter(Boolean);
+  if(tk.length<q.a.length&&tk.some(x=>x.includes(' ')))tk=tk.flatMap(x=>x.split(' ')).filter(x=>x&&x!=='se');
+  const used=new Set();let extra=0;
+  tk.forEach(x=>{const j=q.a.findIndex((vs,k)=>!used.has(k)&&vs.some(a=>nrmT(a)===x));if(j<0)extra++;else used.add(j)});
+  return extra+(q.a.length-used.size)}
+function sentOk(q,v){const tk=String(v||'').trim().split(/\s+/).map(x=>x.replace(/[.,!?]/g,'')).filter(Boolean);return{n:tk.length===q.words,f:tk.some(x=>x.toLowerCase()===q.must)}}
+function score(q,v){if(v==null||String(v).trim()==='')return 0;const P=q.p||1;
+  if(q.type==='words')return Math.max(0,P-wordErr(q,v));
+  if(q.type==='sent'){const o=sentOk(q,v);return o.n&&o.f?P:o.f?1:0}
+  return check(q,v)?P:0}
 function check(q,v){if(v==null||String(v).trim()==='')return false;
+  if(q.type==='words')return wordErr(q,v)===0;
+  if(q.type==='sent'){const o=sentOk(q,v);return o.n&&o.f}
+  if(q.type==='order')return String(v).toUpperCase().replace(/[^A-Z]/g,'')===q.a;
+  if(q.type==='text')return q.a.some(a=>nrmT(a)===nrmT(v));
   if(q.type==='choice')return v===q.a;
   if(q.type==='time'){const m=String(v).match(/(\d{1,2})\D+(\d{1,2})/),a=q.a.split(':');return!!m&&+m[1]===+a[0]&&+m[2]===+a[1]}
   if(q.type==='nums'){const g=(String(v).replace(/(\d),(\d)/g,'$1.$2').match(/-?\d+(\.\d+)?/g)||[]).map(Number).sort((a,b)=>a-b),w=[...q.a].sort((a,b)=>a-b);return g.length===w.length&&g.every((x,i)=>Math.abs(x-w[i])<1e-9)}
@@ -188,7 +217,7 @@ function check(q,v){if(v==null||String(v).trim()==='')return false;
   return[].concat(q.a).some(a=>Math.abs(num(v)-Number(a))<1e-9)}
 const optText=(q,v)=>{const i=keys(q).indexOf(v);return v+') '+(q.o[i]??'')};
 const shown=(q,v)=>v==null||v===''?'nic':q.type==='choice'?optText(q,v):v+(q.unit?' '+q.unit:'');
-const right=q=>q.type==='choice'?optText(q,q.a):q.type==='nums'?q.a.join('; '):[].concat(q.a)[0]+(q.unit?' '+q.unit:'');
+const right=q=>q.type==='choice'?optText(q,q.a):q.type==='nums'?q.a.join('; '):q.type==='words'?q.a.map(x=>x[0]).join(', '):q.type==='text'?q.a[0]:q.type==='order'?q.a:q.type==='sent'?'věta o '+q.words+' slovech s tvarem „'+q.must+'“':[].concat(q.a)[0]+(q.unit?' '+q.unit:'');
 
 /* ---- předčítání ---- */
 function speak(lines){try{const s=speechSynthesis;s.cancel();
@@ -204,8 +233,9 @@ function qBody(q){return`${q.ctx?`<div class="ctx">${q.ctx.map(l=>`<div>${fmt(l)
 function qTools(q){return`<div class="tools">${canSpeak?`<button class="ghost small" data-say>${SPK}Přečti mi to</button>`:''}${isWord(q)?`<button class="ghost small" id="readm">Pomoc se zadáním</button>`:''}${q.topic?`<button class="ghost small" id="bas">Připomeň mi základy</button>`:''}</div>`}
 function answerBox(q,v,id){
   if(q.type==='choice')return`<div class="choices">${q.o.map((o,i)=>{const k=keys(q)[i];return`<button class="ch ${v===k?'sel':''}" data-ch="${k}"><i>${k}</i>${esc(o)}</button>`}).join('')}</div>`;
-  const ph=q.type==='time'?'např. 9:30':q.type==='nums'?'např. 10; 20':'výsledek';
-  return`<div class="ans"><input id="${id}" autocomplete="off" inputmode="${q.type==='num'&&!q.alt?'decimal':'text'}" placeholder="${ph}" value="${esc(v??'')}" aria-label="Tvoje odpověď">${q.unit?`<span class="unit">${esc(q.unit)}</span>`:''}</div>`}
+  const ph=q.type==='time'?'např. 9:30':q.type==='nums'?'např. 10; 20':q.type==='words'?'slova oddělená čárkou':q.type==='order'?'např. ABCDEF':q.type==='sent'?'napiš celou větu':q.type==='text'?'napiš slovo':'výsledek';
+  if(q.type==='sent')return`<div class="ans"><input id="${id}" style="width:100%;font-size:21px" autocomplete="off" autocapitalize="sentences" placeholder="${ph}" value="${esc(v??'')}" aria-label="Tvoje věta"></div>`;
+  return`<div class="ans"><input id="${id}" autocomplete="off" inputmode="${q.type==='num'&&!q.alt?'decimal':'text'}" ${q.type==='words'||q.type==='text'?'style="width:min(520px,100%);font-size:22px" autocapitalize="none" spellcheck="false"':''} placeholder="${ph}" value="${esc(v??'')}" aria-label="Tvoje odpověď">${q.unit?`<span class="unit">${esc(q.unit)}</span>`:''}</div>`}
 const basicsBox=q=>(q.topic||[]).filter(k=>BASICS[k]).map(k=>`<div class="basics"><h4>${esc(BASICS[k][0])}</h4><ul>${BASICS[k][1].map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div>`).join('');
 
 /* ---- pomocník (vyskakovací okna) ---- */
@@ -227,22 +257,29 @@ const vToast=()=>toast?`<div class="toast" role="status"><span>${toast}</span><b
 function say(key,html){if(!S.guide||S.said[key])return;S.said[key]=1;toast=html}
 
 /* ---- obrazovky ---- */
-function vStart(){
-  return`${head()}<section class="hero"><div class="in"><h2>Trénink na přijímačky</h2><p>Úlohy přijdou jedna po druhé. Přečti si zadání v klidu, napiš výsledek a potvrď. Na konci uvidíš, jak ti to šlo, a chyby si opravíš.</p></div></section>
-<main><div class="card"><div class="opt"><label class="switch">Jak ti mám říkat? <input class="txt" id="nm" value="${esc(S.name)}" placeholder="třeba Edo"></label>
-<label class="switch"><input type="checkbox" id="gd" ${S.guide?'checked':''}> Pomocník radí během testu</label>
-<label class="switch"><input type="checkbox" id="tmd" ${S.timed?'checked':''}> Hlídat čas jako u přijímaček</label></div></div>
-<div class="tests">${TESTS.map(t=>`<div class="card test"><h3>${esc(t.title)}</h3><div class="meta">${t.q.length} úloh · ${maxP(t)} bodů · ${esc(t.sub||'')}</div>
+const SUBJ={m:['Matematika','Početní a slovní úlohy, geometrie, grafy'],c:['Čeština','Čtení s porozuměním, pravopis, mluvnice']};
+const subjOf=t=>t.subj||'m';
+function vStart(){if(!S.subj||!SUBJ[S.subj])return vHub();
+  const sb=S.subj,list=TESTS.filter(t=>subjOf(t)===sb);
+  return`${head()}<main><button class="ghost small" id="hub">← Všechny předměty</button><h2 style="font-size:clamp(28px,5vw,38px);margin:18px 0 0">${SUBJ[sb][0]}</h2>
+<div class="tests">${list.map(t=>`<div class="card test"><h3>${esc(t.title)}</h3><div class="meta">${t.q.length} úloh · ${maxP(t)} bodů · ${esc(t.sub||'')}</div>
 <div class="opt"><label class="switch">Časový limit <input class="num" type="number" min="1" max="120" id="mn-${t.id}" data-min="${t.id}" value="${S.mins[t.id]||t.min}"> minut</label></div>
 <button class="big" data-go="${t.id}">Začít test</button></div>`).join('')}</div>
-${vProg()}</main>`}
-
-function vProg(){const h=hist();if(!h.length)return'';const last=h.slice(-20);
+${vProg(sb)}</main>`}
+function vHub(){const h=hist();
+  return`${head()}<section class="hero"><div class="in"><h2>Ahoj${hi()}! Co budeme trénovat?</h2><p>Vyber si předmět. Úlohy přijdou jedna po druhé. Na konci uvidíš, jak ti to šlo, a chyby si opravíš.</p></div></section>
+<main><div class="subjs">${Object.entries(SUBJ).map(([k,[n,d]])=>{const ts=TESTS.filter(t=>subjOf(t)===k),last=h.filter(r=>ts.some(t=>t.id===r.t)).slice(-1)[0];
+  return`<button class="subj" data-subj="${k}"><b>${n}</b><span>${esc(d)}</span><span>${ts.length} ${ts.length===1?'test':ts.length<5?'testy':'testů'}${last?` · naposledy ${Math.round(last.p/last.m*100)} %`:''}</span></button>`}).join('')}</div>
+<div class="card" style="margin-top:20px"><div class="opt" style="margin:0"><label class="switch">Jak ti mám říkat? <input class="txt" id="nm" value="${esc(S.name)}" placeholder="třeba Edo"></label>
+<label class="switch"><input type="checkbox" id="gd" ${S.guide?'checked':''}> Pomocník radí během testu</label>
+<label class="switch"><input type="checkbox" id="tmd" ${S.timed?'checked':''}> Hlídat čas jako u přijímaček</label></div></div>
+${vProg('')}</main>`}
+function vProg(sb){const h=hist().filter(r=>!sb||subjOf(TESTS.find(t=>t.id===r.t)||{})===sb);if(!h.length)return'';const last=h.slice(-20);
   const pc=r=>Math.round(r.p/r.m*100),avg=a=>a.length?Math.round(a.reduce((s,r)=>s+pc(r),0)/a.length):0;
   const a5=avg(h.slice(-5)),b5=avg(h.slice(-10,-5));const trend=h.length<6?'':a5>b5?`o ${a5-b5} % lépe`:a5<b5?`o ${b5-a5} % hůř`:'stejně';
   const tn=id=>(TESTS.find(t=>t.id===id)||{title:id}).title;
   const mins=Math.round(h.reduce((s,r)=>s+(r.sec||0)+(r.rvs||0),0)/60);
-  return`<h3 class="sec">Tvůj pokrok</h3><div class="card"><div class="kpi"><div><b>${h.length}</b>testů</div><div><b>${a5} %</b>průměr posledních 5</div><div><b>${mins} min</b>celkem trénování</div>${trend?`<div><b>${trend}</b>než 5 předchozích</div>`:''}</div>
+  return`<h3 class="sec">Tvůj pokrok${sb?' – '+SUBJ[sb][0].toLowerCase():''}</h3><div class="card"><div class="kpi"><div><b>${h.length}</b>testů</div><div><b>${a5} %</b>průměr posledních 5</div><div><b>${mins} min</b>celkem trénování</div>${trend?`<div><b>${trend}</b>než 5 předchozích</div>`:''}</div>
 <div class="chart" aria-label="Úspěšnost napoprvé">${last.map(r=>`<div class="col" title="${esc(r.d)}: ${pc(r)} %"><em>${pc(r)}</em><span style="height:${Math.max(4,pc(r))}%" class="${pc(r)>=70?'g':pc(r)>=50?'o':'r'}"></span><small>${esc(String(r.d).split(' ').slice(0,2).join(''))}</small></div>`).join('')}</div>
 <p class="note" style="margin-top:0">Sloupce: kolik procent bodů jsi měl napoprvé (posledních ${last.length} testů).</p>
 <details><summary>Pro rodiče: všechny pokusy</summary><div class="scroll"><table class="stack"><thead><tr><th>Kdy</th><th>Test</th><th>Body napoprvé</th><th>Čas testu</th><th>Nestihl</th><th>Chybné úlohy</th><th>Oprava</th></tr></thead><tbody>
@@ -265,7 +302,7 @@ ${S.timeout?'<div class="msg info">Čas vypršel. Co jsi nestihl, počítá se j
 <p style="margin:10px 0 0;font-weight:700;color:var(--soft)">Tvoje body</p><div class="n">${r.p}<span style="font-size:.4em;color:var(--soft)"> / ${r.m}</span></div>
 <div class="bar"><span style="width:${pct}%"></span></div><p style="font-size:21px;font-weight:700;margin:0">${praise}</p>
 <p style="margin:6px 0 0;color:var(--soft)">Správně ${r.ok.length-wrong} z ${r.ok.length} úloh · čas ${mmss(S.used)}</p>
-<div class="grid">${r.ok.map((o,i)=>`<div class="cell ${o?'y':'n'}">${esc(qn(t.q[i],i))}<small>${o?'dobře':'chyba'}</small></div>`).join('')}</div>
+<div class="grid">${r.ok.map((o,i)=>`<div class="cell ${o?'cy':'cn'}">${esc(qn(t.q[i],i))}<small>${o?'dobře':'chyba'}</small></div>`).join('')}</div>
 <div class="row">${wrong?`<button class="big" id="rv">Opravit chyby (${wrong})</button>`:`<button class="big" id="solv">Prohlédnout řešení</button>`}<button class="ghost" id="home">Domů</button></div></div></main>`}
 
 function vReview(){const t=T(),R=S.rv,i=R.list[R.pos],q=t.q[i],st=R.st,solved=R.done[i];
@@ -307,7 +344,7 @@ function go(n){const t=T();S.cur=Math.min(Math.max(n,0),t.q.length-1);
   render()}
 function nextOpen(){const t=T();for(let k=1;k<=t.q.length;k++){const j=(S.cur+k)%t.q.length;if(S.ans[j]==null||S.ans[j]==='')return j}return-1}
 function finish(timeout){const t=T();grab();S.used=(Date.now()-S.start)/1000;S.timeout=!!timeout;pop=null;toast='';
-  const ok=t.q.map((q,i)=>check(q,S.ans[i]));const p=points(t,ok);
+  const ok=t.q.map((q,i)=>check(q,S.ans[i]));const p=points(t,ok,S.ans);
   S.res={ok,p,m:maxP(t)};S.scr='result';
   try{const h=hist();const d=new Date();S.hid=Date.now();
     h.push({id:S.hid,d:d.getDate()+'. '+(d.getMonth()+1)+'. '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),p,m:S.res.m,t:t.id,n:ok.length,ok:ok.filter(x=>x).length,sec:Math.round(S.used),lim:S.timed?S.mins[t.id]||t.min:0,to:S.timeout,miss:t.q.filter((_,i)=>S.ans[i]==null||S.ans[i]==='').length,bad:t.q.map((q,i)=>ok[i]?0:qn(q,i)).filter(x=>x)});
@@ -327,6 +364,7 @@ function encourage(){const t=T(),done=t.q.filter((_,i)=>S.ans[i]!=null&&S.ans[i]
 
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=T();
   if(b.dataset.go)return startTest(b.dataset.go);
+  if(b.dataset.subj){S.subj=b.dataset.subj;return render()}
   if(b.dataset.say!=null){const q=S.scr==='review'?t.q[S.rv.list[S.rv.pos]]:t.q[S.cur];return speak([...(q.ctx||[]),...q.t])}
   if(b.dataset.pop){const a=b.dataset.pop;
     if(a==='close'){pop=null}else if(a==='toast'){toast=''}
@@ -343,7 +381,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   case'skip':{grab();const n=nextOpen();return go(n<0||n===S.cur?(S.cur+1)%t.q.length:n)}
   case'fin':grab();pop={k:'finish'};return render();
   case'yes':return finish(false);
-  case'home':S.scr='start';return render();
+  case'home':S.scr='start';S.subj=subjOf(t);return render();
+  case'hub':S.subj='';return render();
   case'rv':S.rv={t0:Date.now(),tt:0,list:S.res.ok.map((o,i)=>o?-1:i).filter(i=>i>=0),pos:0,st:0,tries:0,v:'',done:{}};S.scr='review';return render();
   case'solv':S.rv=null;S.scr='done';return render();
   case'show':case'next':S.rv.st++;return render();

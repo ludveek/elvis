@@ -1,5 +1,5 @@
 /* Cermat, Matematika 5A, 2025, 1. řádný termín (M5PAD25C0T01). Úloha 7 (rýsování) vynechána. */
-TESTS.push({id:'m5a-2025',title:'Matematika 2025, 1. řádný termín',sub:'Cermat · bez úlohy 7 (rýsování)',min:70,
+TESTS.push({id:'m5a-2025',subj:'m',title:'Matematika 2025, 1. řádný termín',sub:'Cermat · bez úlohy 7 (rýsování)',min:70,
 groups:{'8':[0,0,2,4],'13':[0,1,3,5]},q:[
 {n:'1.1',t:['Doplň do rámečku takové číslo, aby platila rovnost:','*□ : 11 = (5 + 5 · 20) − 101*'],type:'num',a:44,p:2,topic:['poradi','neznama'],
  steps:['Nejdřív spočítej pravou stranu. V závorce je nejdřív násobení: 5 · 20 = 100.','Závorka: 5 + 100 = 105. Potom 105 − 101 = 4.','Takže □ : 11 = 4. Které číslo vydělené 11 dá 4? Počítej opačně: 4 · 11.'],

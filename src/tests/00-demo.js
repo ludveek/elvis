@@ -1,5 +1,5 @@
 /* Ukázkové úlohy na zahřátí */
-TESTS.push({id:'demo-m1',title:'Na zahřátí: 10 lehčích úloh',sub:'ukázkové úlohy',min:15,demo:1,q:[
+TESTS.push({id:'demo-m1',subj:'m',title:'Na zahřátí: 10 lehčích úloh',sub:'ukázkové úlohy',min:15,demo:1,q:[
 {t:['Vypočítej:','*3 · 125 − 75 : 5*'],type:'num',a:360,topic:['poradi'],p:2,
  steps:['Pozor na pořadí: nejdřív násobení a dělení, až potom plus a mínus.','3 · 125 = 375','75 : 5 = 15','Teď už jen odečti: 375 − 15 = ?'],
  hint:'Od 375 odečti 15.',sol:['3 · 125 = 375','75 : 5 = 15','375 − 15 = *360*']},

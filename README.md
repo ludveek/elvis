@@ -1,6 +1,6 @@
 # Trénink na přijímačky
 
-Procvičovací aplikace na jednotnou přijímací zkoušku z matematiky (osmiletá gymnázia).
+Procvičovací aplikace na jednotnou přijímací zkoušku z matematiky a češtiny (osmiletá gymnázia).
 
 - `index.html` je hotová aplikace v jednom souboru. Stačí ji otevřít v prohlížeči.
 - `src/app.html` je kód aplikace, `src/tests/*.js` jsou testy (každý soubor přidá jeden test), `src/img.json` jsou obrázky k úlohám.
